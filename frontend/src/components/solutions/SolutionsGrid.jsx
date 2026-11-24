@@ -21,19 +21,11 @@ export default function SolutionsGrid({ items = [] }) {
               key={item.slug}
               className={`${styles.card} interactiveCard cardReveal`}
             >
-              <span className={styles.badge}>{item.badge}</span>
               <div className={`${styles.mockup} mediaZoom`}>
                 <img src={item.image} alt="" loading="lazy" />
               </div>
               <h2>{item.name}</h2>
               <p className={styles.description}>{item.description}</p>
-              <div className={styles.tags}>
-                {(item.tags || item.categories || []).map((tag) => (
-                  <span key={tag} className={styles.tag}>
-                    {tag}
-                  </span>
-                ))}
-              </div>
               <div className={styles.actions}>
                 <Link className={styles.learnMore} to={`/solutions/${item.slug}`}>
                   Learn More

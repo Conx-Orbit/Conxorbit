@@ -24,7 +24,6 @@ export default function SolutionMore({ content, items = [] }) {
             className={`${styles.card} cardReveal`}
           >
             <div className={`${styles.media} mediaZoom`}>
-              <span className={styles.tag}>{item.badge}</span>
               <img src={item.image} alt="" loading="lazy" />
             </div>
             <h3>{item.name}</h3>

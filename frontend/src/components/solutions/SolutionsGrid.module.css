@@ -23,20 +23,6 @@
   color: inherit;
 }
 
-.badge {
-  display: inline-flex;
-  width: fit-content;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--tag-fill);
-  border: 1px solid var(--tag-stroke);
-  color: var(--olive-light);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
 .mockup {
   width: 100%;
   aspect-ratio: 16 / 10;
@@ -70,21 +56,6 @@
   color: rgba(232, 237, 216, 0.7);
   line-height: 1.55;
   flex: 1;
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.tag {
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: rgba(232, 237, 216, 0.72);
-  font-size: 0.78rem;
 }
 
 .learnMore {

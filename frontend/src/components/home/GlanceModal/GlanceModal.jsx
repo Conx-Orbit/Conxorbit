@@ -96,7 +96,8 @@ export default function GlanceModal({ content, open, onClose }) {
         className={styles.modal}
         role="dialog"
         aria-modal="true"
-        aria-labelledby={titleId}
+        aria-label={!title ? badge : undefined}
+        aria-labelledby={title ? titleId : undefined}
         onClick={(event) => event.stopPropagation()}
       >
         <button
@@ -111,9 +112,11 @@ export default function GlanceModal({ content, open, onClose }) {
 
         <div className={styles.header}>
           <p className={styles.badge}>{badge}</p>
-          <h2 id={titleId} className={styles.title}>
-            {title}
-          </h2>
+          {title ? (
+            <h2 id={titleId} className={styles.title}>
+              {title}
+            </h2>
+          ) : null}
           {body ? <p className={styles.body}>{body}</p> : null}
         </div>
 

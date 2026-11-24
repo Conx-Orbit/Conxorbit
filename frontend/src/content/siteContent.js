@@ -189,7 +189,7 @@ export const homeContent = {
         badge: "DWG Viewer",
         imageKey: "flatforge",
         title: "FlatForge AI",
-        description: "FlatForge AI converts 2D aluminium panel drawings into 3D views and automates bending calculations.",
+        description: "Transforms DWG/DXF panel drawings into flat patterns and 3D cassette models for production.",
         href: "/solutions/flatforge-ai",
         cta: "View Solution",
       },

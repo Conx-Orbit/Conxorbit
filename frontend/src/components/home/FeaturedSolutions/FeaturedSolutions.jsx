@@ -3,7 +3,7 @@ import Reveal from "../../common/Reveal";
 import SectionBadge from "../../common/SectionBadge";
 import facade from "../../../assets/tradeCards/facade.jfif";
 import quoteGen from "../../../assets/images/quote-generation.png";
-import flatforge from "../../../assets/images/flatforge.png";
+import flatforge from "../../../assets/images/flatforge-mockup.png";
 import styles from "./FeaturedSolutions.module.css";
 
 const CARD_IMAGES = {

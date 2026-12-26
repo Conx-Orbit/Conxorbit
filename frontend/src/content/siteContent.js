@@ -46,6 +46,15 @@ export const navLinks = [
       },
     ],
   },
+  {
+    label: "Free Tools",
+    href: "/ai-audit",
+    // Standalone pages in public/, so they need a full page load.
+    children: [
+      { label: "Free AI Audit", href: "/ai-audit", reloadDocument: true },
+      { label: "Spec Trap Checker", href: "/spec-checker", reloadDocument: true },
+    ],
+  },
   { label: "Portfolio", href: "/portfolio" },
   { label: "About", href: "/about" },
 ];
@@ -668,8 +677,9 @@ export const footerContent = {
         { label: "Our Team", href: "/about" },
         { label: "Careers", href: "mailto:ceoconxorbit@gmail.com?subject=Careers" },
         { label: "Book a Discovery Call", href: "/book-discovery" },
-        // Standalone page in public/ai-audit, so it needs a full page load.
+        // Standalone pages in public/, so they need a full page load.
         { label: "Free AI audit", href: "/ai-audit", reloadDocument: true },
+        { label: "Spec Trap Checker", href: "/spec-checker", reloadDocument: true },
       ],
     },
     {

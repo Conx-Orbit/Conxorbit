@@ -148,6 +148,7 @@ export default function Navbar() {
                   <NavLink
                     key={child.href}
                     to={child.href}
+                    reloadDocument={child.reloadDocument}
                     end={child.href === "/solutions"}
                     role="menuitem"
                     className={({ isActive }) => {

@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free 30-minute AI workflow audit | ConX Orbit</title>
+<meta name="description" content="Book a free 30-minute AI workflow audit with ConX Orbit. We find 3 tasks worth automating and send you a written summary. Fixed-price builds from USD 500.">
+<link rel="canonical" href="https://www.conxorbit.com/ai-audit">
+<meta property="og:title" content="Free 30-minute AI workflow audit | ConX Orbit">
+<meta property="og:description" content="We look at how your team works, find 3 tasks worth automating, and send you a written summary. No cost, no obligation.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.conxorbit.com/ai-audit">
+<meta name="theme-color" content="#5A6B3B">
+<style>
+  :root{
+    --ink:#15171a;
+    --ink-2:#4a4f57;
+    --line:#e4e2dd;
+    --bg:#faf9f6;
+    --card:#ffffff;
+    --accent:#5A6B3B;
+    --accent-ink:#4A5A2F; /* ConX brand olive, darker shade for text and buttons */
+    --accent-soft:#EEF1E6;
+    --radius:14px;
+    --max:1080px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+    font-size:17px;line-height:1.6;
+  }
+  a{color:var(--accent-ink)}
+  a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
+  h1,h2,h3{line-height:1.2;margin:0 0 .5em;letter-spacing:-.01em}
+  h1{font-size:clamp(2rem,6vw,3.25rem);font-weight:800;letter-spacing:-.02em}
+  h2{font-size:clamp(1.5rem,3.6vw,2.1rem);font-weight:750}
+  h3{font-size:1.1rem;font-weight:700}
+  p{margin:0 0 1em}
+  .muted{color:var(--ink-2)}
+  .eyebrow{display:inline-block;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent-ink);margin-bottom:.75rem}
+
+  /* header */
+  header.top{border-bottom:1px solid var(--line);background:rgba(250,249,246,.92);position:sticky;top:0;z-index:10;backdrop-filter:saturate(1.2) blur(6px)}
+  header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--ink);text-decoration:none;font-size:1.05rem;white-space:nowrap}
+  .brand svg{flex:none}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--accent-ink);color:#fff;text-decoration:none;font-weight:700;
+    padding:14px 22px;border-radius:999px;font-size:1rem;line-height:1.2;
+    transition:background .15s ease, transform .15s ease;
+  }
+  .btn:hover{background:#3E4B27}
+  .btn:active{transform:translateY(1px)}
+  .btn.small{padding:9px 16px;font-size:.9rem}
+  .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+  .btn.ghost:hover{background:var(--ink);color:#fff}
+
+  /* sections */
+  section{padding:64px 0;border-bottom:1px solid var(--line)}
+  section:last-of-type{border-bottom:0}
+  .lead{font-size:clamp(1.05rem,2.4vw,1.25rem);color:var(--ink-2);max-width:40em}
+  .section-head{max-width:44em;margin-bottom:32px}
+
+  /* hero */
+  .hero{padding:56px 0 64px}
+  .hero h1 span{color:var(--accent-ink)}
+  .hero .cta-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:28px}
+  .hero ul.ticks{list-style:none;padding:0;margin:28px 0 0;display:flex;flex-wrap:wrap;gap:10px 22px;color:var(--ink-2);font-size:.95rem}
+  .hero ul.ticks li{display:flex;align-items:center;gap:8px}
+  .tick{width:18px;height:18px;flex:none;color:var(--accent)}
+
+  /* steps */
+  .steps{display:grid;gap:16px;grid-template-columns:1fr;counter-reset:step;list-style:none;padding:0;margin:0}
+  .steps li{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;position:relative}
+  .steps li::before{
+    counter-increment:step;content:counter(step);
+    display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;
+    background:var(--accent-soft);color:var(--accent-ink);font-weight:800;margin-bottom:12px
+  }
+  .steps p{margin:0;color:var(--ink-2)}
+
+  /* cards */
+  .grid{display:grid;gap:16px;grid-template-columns:1fr}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .card .ico{width:40px;height:40px;border-radius:10px;background:var(--accent-soft);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+  .card .ico svg{width:22px;height:22px}
+  .card p{margin:0;color:var(--ink-2);font-size:.97rem}
+  .note{font-size:.92rem;color:var(--ink-2);margin-top:20px}
+
+  /* pricing */
+  .tiers{display:grid;gap:16px;grid-template-columns:1fr}
+  .tier{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;display:flex;flex-direction:column}
+  .tier.featured{border:2px solid var(--accent)}
+  .tier .label{font-size:.85rem;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
+  .tier .price{font-size:2rem;font-weight:800;margin:6px 0 2px;letter-spacing:-.02em}
+  .tier .price small{font-size:.95rem;font-weight:600;color:var(--ink-2)}
+  .tier ul{padding:0;margin:16px 0 0;list-style:none;color:var(--ink-2);font-size:.97rem}
+  .tier li{padding:7px 0 7px 26px;position:relative;border-top:1px dashed var(--line)}
+  .tier li::before{content:"";position:absolute;left:4px;top:15px;width:10px;height:6px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
+  .terms{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;display:grid;gap:10px;grid-template-columns:1fr}
+  .terms div{display:flex;gap:10px;align-items:flex-start;font-size:.95rem;color:var(--ink-2)}
+  .terms strong{color:var(--ink)}
+
+  /* who */
+  .who{display:grid;gap:12px;grid-template-columns:1fr;list-style:none;padding:0;margin:0}
+  .who li{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:16px 18px}
+  .who li strong{display:block;margin-bottom:2px}
+  .who li span{color:var(--ink-2);font-size:.96rem}
+
+  /* faq */
+  .faq{max-width:820px}
+  details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+  summary{cursor:pointer;list-style:none;padding:18px 52px 18px 20px;font-weight:700;position:relative}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:1.4rem;font-weight:500;color:var(--accent-ink)}
+  details[open] summary::after{content:"\2212"}
+  details .a{padding:0 20px 18px;color:var(--ink-2)}
+  details .a p:last-child{margin-bottom:0}
+
+  /* final cta */
+  .final{background:var(--ink);color:#fff;border-bottom:0}
+  .final h2{color:#fff}
+  .final p{color:#c9ccd1}
+  .final .btn{background:#B8893D;color:#15171a}
+  .final .btn:hover{background:#C99A4E}
+  .final .cta-row{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin-top:24px}
+  .final a.plain{color:#fff}
+
+  /* footer */
+  footer{background:#0f1113;color:#aeb3ba;padding:36px 0;font-size:.93rem}
+  footer .wrap{display:grid;gap:20px;grid-template-columns:1fr}
+  footer a{color:#fff;text-decoration:none}
+  footer a:hover{text-decoration:underline}
+  footer .contact{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+  footer .fine{color:#7d838b;font-size:.85rem}
+
+  @media (min-width:640px){
+    .grid{grid-template-columns:repeat(2,1fr)}
+    .who{grid-template-columns:repeat(2,1fr)}
+    .terms{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (min-width:900px){
+    body{font-size:18px}
+    section{padding:88px 0}
+    .hero{padding:88px 0 92px}
+    .steps{grid-template-columns:repeat(3,1fr)}
+    .grid{grid-template-columns:repeat(3,1fr)}
+    .tiers{grid-template-columns:repeat(3,1fr)}
+    .terms{grid-template-columns:repeat(4,1fr)}
+    footer .wrap{grid-template-columns:1.4fr 1fr;align-items:start}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="https://www.conxorbit.com" aria-label="ConX Orbit home">
+      <img src="data:image/png;base64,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" width="28" height="28" alt="" style="display:block">
+      ConX Orbit
+    </a>
+    <a class="btn small" href="mailto:ceoconxorbit@gmail.com?subject=Free%20AI%20workflow%20audit">Book free audit</a>
+  </div>
+</header>
+
+<main>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Free AI workflow audit</span>
+    <h1>Find the 3 tasks your team <span>should stop doing by hand.</span></h1>
+    <p class="lead">In a free 30-minute call, we look at how your team actually works, point out three tasks worth automating with AI, and send you a short written summary. No cost and no obligation to buy anything.</p>
+    <div class="cta-row">
+      <a class="btn" href="mailto:ceoconxorbit@gmail.com?subject=Free%20AI%20workflow%20audit">Book a free 30-minute audit</a>
+      <a class="btn ghost" href="#pricing">See pricing</a>
+    </div>
+    <ul class="ticks">
+      <li><svg class="tick" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>30 minutes, online</li>
+      <li><svg class="tick" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Written summary you keep</li>
+      <li><svg class="tick" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Fixed prices if you want us to build it</li>
+    </ul>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">How the audit works</span>
+      <h2>Three simple steps. Nothing to prepare.</h2>
+    </div>
+    <ol class="steps">
+      <li>
+        <h3>You book a call</h3>
+        <p>Email us with a line about your business. We agree a 30-minute slot that suits your time zone.</p>
+      </li>
+      <li>
+        <h3>We walk through your work</h3>
+        <p>You show us the repetitive parts: the inbox, the documents, the spreadsheets, the copy-and-paste. We ask questions and listen.</p>
+      </li>
+      <li>
+        <h3>You get a written summary</h3>
+        <p>Three tasks worth automating, what each would involve, and a rough price. Use it with us, with someone else, or on your own.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- WHAT WE BUILD -->
+<section id="build">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">What we build</span>
+      <h2>Practical AI workflows for everyday work</h2>
+      <p class="muted">These are the kinds of workflows we design and build. Each one is set up around your tools and your way of working.</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></div>
+        <h3>Document reading</h3>
+        <p>Read PDFs, contracts and specifications and pull out the key terms, dates, amounts and obligations into a clear summary or sheet.</p>
+      </article>
+      <article class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div>
+        <h3>Inbox replies and follow-ups</h3>
+        <p>Draft replies and follow-ups from your inbox for a person to check and send, so nothing sits unanswered.</p>
+      </article>
+      <article class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h1M14 11h1M9 15h1M14 15h1"/></svg></div>
+        <h3>Quotes and estimates</h3>
+        <p>Prepare first-draft quotes and estimates from drawings, specs or enquiry documents, ready for your team to review and price.</p>
+      </article>
+      <article class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+        <h3>Site notes to progress reports</h3>
+        <p>Turn site notes, voice memos and photos into tidy progress reports in the format your clients expect.</p>
+      </article>
+      <article class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M17 8h4M19 6v4"/></svg></div>
+        <h3>Lead capture into your CRM</h3>
+        <p>Sync leads from forms, email and spreadsheets into your CRM, cleaned up and tagged, without manual data entry.</p>
+      </article>
+      <article class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2L20 8H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg></div>
+        <h3>E-commerce order confirmation</h3>
+        <p>Confirm orders with customers before dispatch and update your order sheet or store with the answer.</p>
+      </article>
+    </div>
+    <p class="note">Construction team? We also prepare pre-bid briefs that summarise tender documents before you decide to bid. Ask about it on the call.</p>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Pricing</span>
+      <h2>Fixed prices, agreed before we start</h2>
+      <p class="muted">The audit is free. If you want us to build what we find, you get a fixed quote first. No hourly billing surprises.</p>
+    </div>
+    <div class="tiers">
+      <div class="tier">
+        <span class="label">Single workflow</span>
+        <div class="price">from $500</div>
+        <span class="muted">USD, one-time</span>
+        <ul>
+          <li>One workflow, built and tested</li>
+          <li>Set up on your accounts</li>
+          <li>Short handover guide and walkthrough</li>
+        </ul>
+      </div>
+      <div class="tier featured">
+        <span class="label">End-to-end</span>
+        <div class="price">$1,500</div>
+        <span class="muted">USD, one-time</span>
+        <ul>
+          <li>Full workflow with integrations</li>
+          <li>Email, CRM, documents and spreadsheets connected</li>
+          <li>Team walkthrough and handover</li>
+        </ul>
+      </div>
+      <div class="tier">
+        <span class="label">Support</span>
+        <div class="price">from $200 <small>/ month</small></div>
+        <span class="muted">USD, optional</span>
+        <ul>
+          <li>Fixes and small changes</li>
+          <li>Keeping things running as your tools change</li>
+          <li>Billed monthly</li>
+        </ul>
+      </div>
+    </div>
+    <div class="terms">
+      <div><span><strong>50% upfront,</strong> 50% on handover.</span></div>
+      <div><span><strong>You own it.</strong> Code and accounts are handed over to you.</span></div>
+      <div><span><strong>NDA</strong> available on request.</span></div>
+      <div><span><strong>Agencies:</strong> white-label builds from $300 to $800.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHO IT'S FOR -->
+<section id="who">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Who it's for</span>
+      <h2>Small and mid-sized teams with too much manual work</h2>
+    </div>
+    <ul class="who">
+      <li><strong>Teams buried in documents</strong><span>Contracts, specs, tenders, invoices, forms. Anyone who reads the same kinds of files every week.</span></li>
+      <li><strong>Busy inboxes</strong><span>Sales, support or operations teams answering similar emails over and over.</span></li>
+      <li><strong>Construction and trades</strong><span>Contractors, estimators and subcontractors handling bids, quotes and site reporting.</span></li>
+      <li><strong>Agencies</strong><span>Marketing and software agencies that want to offer AI builds to their clients under their own brand.</span></li>
+      <li><strong>E-commerce sellers</strong><span>Stores that confirm orders, chase customers or move data between tools by hand.</span></li>
+      <li><strong>Founders who want a second opinion</strong><span>You have heard a lot about AI and want an honest view of what is worth doing in your business.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">FAQ</span>
+      <h2>Common questions</h2>
+    </div>
+    <div class="faq">
+      <details>
+        <summary>Is the audit really free?</summary>
+        <div class="a"><p>Yes. It is a 30-minute call and a written summary. You are under no obligation to hire us afterwards.</p></div>
+      </details>
+      <details>
+        <summary>What happens to our documents and data?</summary>
+        <div class="a"><p>Anything you share is used only for your work. We delete project documents 30 days after delivery. If you need an NDA before sharing anything, we will sign one.</p></div>
+      </details>
+      <details>
+        <summary>Which AI models do you use?</summary>
+        <div class="a"><p>Whichever fits the job, for example Claude or OpenAI models. We choose per project based on the task, cost and your preferences, and we explain the choice.</p></div>
+      </details>
+      <details>
+        <summary>How long does a build take?</summary>
+        <div class="a"><p>A single workflow typically takes one to two weeks, depending on how many tools it connects to and how quickly we get access. Larger builds take longer, and we agree a timeline before starting.</p></div>
+      </details>
+      <details>
+        <summary>Do we need to change our tools?</summary>
+        <div class="a"><p>Usually not. We try to build around the email, CRM, documents and spreadsheets you already use.</p></div>
+      </details>
+      <details>
+        <summary>Who owns what you build?</summary>
+        <div class="a"><p>You do. On handover we give you the code and the accounts it runs on.</p></div>
+      </details>
+      <details>
+        <summary>We are an agency. Can you build under our brand?</summary>
+        <div class="a"><p>Yes. We do white-label builds for agencies, typically priced between USD 300 and 800 depending on scope. Your client deals with you; we stay in the background.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final">
+  <div class="wrap">
+    <h2>Thirty minutes. Three ideas. A written summary.</h2>
+    <p>Send us an email with a line about your team, and we will reply to set up a time.</p>
+    <div class="cta-row">
+      <a class="btn" href="mailto:ceoconxorbit@gmail.com?subject=Free%20AI%20workflow%20audit">Book a free 30-minute audit</a>
+      <a class="plain" href="tel:+923037342110">or call +92 303 7342110</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="https://www.conxorbit.com" style="color:#fff">
+        <img src="data:image/png;base64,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" width="24" height="24" alt="" style="display:block">
+        ConX Orbit
+      </a>
+      <p style="margin:10px 0 0">AI consultation, custom workflows, end-to-end implementation and white-label builds. Based in Lahore, Pakistan, working with teams worldwide.</p>
+    </div>
+    <ul class="contact">
+      <li>Email: <a href="mailto:ceoconxorbit@gmail.com?subject=Free%20AI%20workflow%20audit">ceoconxorbit@gmail.com</a></li>
+      <li>Phone: <a href="tel:+923037342110">+92 303 7342110</a></li>
+      <li>Web: <a href="https://www.conxorbit.com">www.conxorbit.com</a></li>
+      <li class="fine">&copy; 2026 ConX Orbit</li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -5,7 +5,7 @@ import panelXMobile from "../assets/images/Panelx-mobile.png";
 export const site = {
   name: "ConX Orbit",
   tagline: "Custom software and AI for construction and façade teams",
-  email: "founder@conxorbit.com",
+  email: "ceoconxorbit@gmail.com",
   phone: "+92-303-7342110",
   whatsapp: "+92-303-7342110",
   whatsappLabel: "WhatsApp",
@@ -666,8 +666,10 @@ export const footerContent = {
         { label: "About", href: "/about" },
         { label: "Portfolio", href: "/portfolio" },
         { label: "Our Team", href: "/about" },
-        { label: "Careers", href: "mailto:founder@conxorbit.com?subject=Careers" },
+        { label: "Careers", href: "mailto:ceoconxorbit@gmail.com?subject=Careers" },
         { label: "Book a Discovery Call", href: "/book-discovery" },
+        // Standalone page in public/ai-audit, so it needs a full page load.
+        { label: "Free AI audit", href: "/ai-audit", reloadDocument: true },
       ],
     },
     {

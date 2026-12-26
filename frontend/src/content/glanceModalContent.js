@@ -1,4 +1,4 @@
-import panelXImage from "../assets/images/panelx-Db.PNG";
+import panelXImage from "../assets/images/Panelx-mockup.PNG";
 import quotation from "../assets/images/Quotation.png";
 import flatforge from "../assets/images/flatforge-mockup.png"
 
@@ -25,7 +25,7 @@ export const glanceModalContent = {
     },
     {
       title: "Quotation Automation",
-      body: "An AI-assisted workflow that extracts project requirements and organizes quotation data from drawings and documents.",
+      body: "Turns incoming enquiries into structured, ready-to-review quotation drafts.",
       href: "/solutions/quote-automation",
       demoHref: "/solutions/quote-automation#demo",
       image: quotation,

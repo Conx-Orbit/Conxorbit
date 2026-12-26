@@ -14,8 +14,8 @@
 
 .modal {
   position: relative;
-  width: min(100%, 760px);
-  max-height: min(82vh, 680px);
+  width: min(100%, 560px);
+  max-height: min(88vh, 740px);
   margin: auto;
   overflow: auto;
   overscroll-behavior: contain;
@@ -150,15 +150,15 @@
 
 .solutionGrid {
   display: flex;
-  gap: 12px;
-  width: max-content;
+  gap: 0;
+  width: 100%;
 }
 
 .solutionCard {
-  flex: 0 0 min(62vw, 360px);
+  flex: 0 0 min(100%, 460px);
   display: grid;
-  gap: 10px;
-  padding: 12px;
+  gap: 9px;
+  padding: 14px;
   border-radius: 18px;
   border: 1px solid rgba(218, 180, 108, 0.28);
   background: linear-gradient(145deg, rgba(18, 54, 48, 0.97), rgba(58, 70, 38, 0.94));
@@ -180,7 +180,7 @@
 }
 
 .preview {
-  height: 120px;
+  aspect-ratio: 1.9 / 1;
   border-radius: 12px;
   border: 1px solid rgba(20, 48, 46, 0.08);
   overflow: hidden;
@@ -191,7 +191,7 @@
 .preview img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
 
@@ -204,7 +204,7 @@
 }
 
 .solutionTitle {
-  font-size: 0.98rem;
+  font-size: 1.05rem;
   color: #fff8e9;
   font-weight: 700;
   line-height: 1.25;
@@ -212,7 +212,7 @@
 
 .solutionBody {
   margin: 0;
-  font-size: 0.86rem;
+  font-size: 0.9rem;
   line-height: 1.45;
   color: rgba(255, 248, 233, 0.7);
   min-height: 3.9em;
@@ -234,7 +234,7 @@
   padding: 10px 10px;
   border-radius: 10px;
   text-decoration: none;
-  font-size: 0.8rem;
+  font-size: 0.84rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -329,10 +329,6 @@
     padding-top: 52px;
   }
 
-  .cardActions {
-    grid-template-columns: 1fr;
-  }
-
   .solutionViewport {
     margin: 0 -20px;
     padding-right: 20px;
@@ -340,7 +336,7 @@
   }
 
   .solutionCard {
-    flex-basis: min(72vw, 300px);
+    padding: 12px;
   }
 
   .footer {

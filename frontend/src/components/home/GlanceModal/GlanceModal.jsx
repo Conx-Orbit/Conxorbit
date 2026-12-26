@@ -32,7 +32,7 @@ export default function GlanceModal({ content, open, onClose }) {
 
     const timer = window.setInterval(() => {
       setActiveSolution((current) => (current + 1) % solutions.length);
-    }, 3000);
+    }, 3500);
 
     return () => window.clearInterval(timer);
   }, [open, solutions.length]);

@@ -13,7 +13,7 @@ function isEmailJsConfigured() {
  * CONTACT_MODE=log prints to the API console instead of sending.
  */
 async function sendMail({ subject, text, replyTo }) {
-  const to = process.env.CONTACT_TO || "Founder@conxorbit.com";
+  const to = process.env.CONTACT_TO || "ceoconxorbit@gmail.com";
   const mode = (process.env.CONTACT_MODE || "emailjs").toLowerCase();
 
   if (mode === "log") {

@@ -59,7 +59,7 @@ function FooterLink({ link }) {
     );
   }
   return (
-    <Link className="linkDraw" to={link.href}>
+    <Link className="linkDraw" to={link.href} reloadDocument={link.reloadDocument}>
       {link.label}
     </Link>
   );

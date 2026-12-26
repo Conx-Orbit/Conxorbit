@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spec Trap Checker · Bid Desk by ConX Orbit</title>
+<meta name="description" content="Free pre-bid tool for glazing, curtain wall, storefront and low-slope roofing estimators. Paste a spec section and see blanks, delegated design, testing, warranty, contract and scope traps, each with a suggested RFI line. Runs in your browser.">
+<meta name="referrer" content="no-referrer">
+<style>
+:root{
+  --bg:#F7F6F3; --surface:#FFFFFF; --ink:#16161A; --ink-2:#4A4A52; --ink-3:#7A7A83;
+  --line:#E4E2DC; --line-2:#D3D0C8; --accent:#E75B12; --accent-ink:#B8440A;
+  --accent-soft:#FDEBDF; --accent-hl:#FAD6BF; --accent-hl-strong:#F4A675;
+  --radius:10px;
+  --font:"Plus Jakarta Sans","Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+a{color:var(--accent-ink)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+/* top bar */
+.top{border-bottom:1px solid var(--line);background:var(--surface)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:56px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand-mark{width:26px;height:26px;border-radius:6px;background:var(--ink);position:relative;flex:none}
+.brand-mark::after{content:"";position:absolute;left:6px;right:6px;bottom:6px;height:4px;background:var(--accent);border-radius:1px}
+.brand-mark::before{content:"";position:absolute;left:6px;top:6px;width:9px;height:4px;background:#fff;border-radius:1px}
+.brand b{font-weight:700;letter-spacing:-.01em}
+.brand span{color:var(--ink-3);font-size:13px}
+.top-note{font-size:13px;color:var(--ink-3);display:flex;align-items:center;gap:6px}
+.top-note svg{flex:none}
+/* hero */
+.hero{padding:44px 0 22px}
+.eyebrow{font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);margin:0 0 10px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.08;letter-spacing:-.025em;margin:0 0 14px;font-weight:750}
+.lede{font-size:17px;color:var(--ink-2);max-width:680px;margin:0}
+/* cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.input-card{padding:18px;position:relative}
+.label-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+.label-row label{font-weight:650;font-size:14px}
+.meta{font-size:12.5px;color:var(--ink-3)}
+textarea{width:100%;min-height:230px;resize:vertical;border:1px solid var(--line-2);border-radius:8px;padding:12px 14px;font:13.5px/1.55 var(--mono);color:var(--ink);background:#FDFCFA}
+textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.dropzone{position:absolute;inset:0;border-radius:var(--radius);border:2px dashed var(--accent);background:rgba(253,235,223,.92);display:none;align-items:center;justify-content:center;font-weight:650;color:var(--accent-ink);z-index:3;pointer-events:none}
+.input-card.drag .dropzone{display:flex}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);cursor:pointer;font-weight:600;font-size:14px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:var(--ink-3)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-ink);border-color:var(--accent-ink)}
+.btn-dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn-dark:hover{background:#000}
+.btn-sm{height:32px;padding:0 11px;font-size:13px;border-radius:7px}
+.btn-ghost{border-color:transparent;background:transparent;color:var(--ink-2)}
+.btn-ghost:hover{background:#F1EFEA;border-color:transparent}
+.spacer{flex:1}
+.status{font-size:13px;color:var(--ink-2);min-height:20px;margin-top:10px}
+.status.err{color:#A3260B}
+.privacy{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+.privacy svg{flex:none;margin-top:2px}
+.honest{margin:14px 0 0;padding:12px 14px;border-left:3px solid var(--accent);background:var(--surface);border-radius:0 8px 8px 0;font-size:14px;color:var(--ink-2)}
+.honest strong{color:var(--ink)}
+/* results */
+#results{margin-top:34px;scroll-margin-top:16px}
+.res-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.res-head h2{margin:0;font-size:24px;letter-spacing:-.015em;line-height:1.2}
+.res-head h2 .num{color:var(--accent)}
+.res-sub{margin:4px 0 0;color:var(--ink-3);font-size:13.5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);cursor:pointer;font-size:13px;font-weight:550}
+.chip .c{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);font-weight:700;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip[aria-pressed="true"] .c{background:var(--accent);color:#fff}
+.chip.zero{opacity:.45;cursor:default}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
+.panel-h{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);gap:10px}
+.panel-h h3{margin:0;font-size:14px;font-weight:650}
+.panel-h .meta{white-space:nowrap}
+.doc{padding:16px 18px;max-height:76vh;overflow:auto;font:13.5px/1.75 var(--mono);white-space:pre-wrap;word-wrap:break-word;color:var(--ink)}
+.sticky{position:sticky;top:12px}
+mark.hl{background:var(--accent-hl);color:inherit;border-radius:2px;padding:1px 0;cursor:pointer;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+mark.hl:hover{background:var(--accent-hl-strong)}
+mark.hl.dim{background:transparent;cursor:default;text-decoration:underline dotted var(--line-2)}
+mark.hl.flash{animation:flash 1.4s ease-out}
+@keyframes flash{0%,40%{background:var(--accent);color:#fff}100%{background:var(--accent-hl)}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:16px;padding:0 4px;margin:0 2px 0 1px;border-radius:4px;border:0;background:var(--ink);color:#fff;font:700 10px/1 var(--font);vertical-align:2px;cursor:pointer}
+.mk.dim{background:var(--line-2)}
+.mk:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.list{display:flex;flex-direction:column;gap:12px}
+.f{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;scroll-margin-top:16px}
+.f.active{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.f-top{display:flex;gap:10px;align-items:flex-start}
+.f-n{flex:none;min-width:24px;height:22px;padding:0 6px;border-radius:5px;background:var(--ink);color:#fff;font-weight:700;font-size:12px;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.f-title{font-weight:680;font-size:15px;line-height:1.35;margin:0}
+.f-meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:4px;font-size:12.5px;color:var(--ink-3);align-items:center}
+.sev{display:inline-flex;align-items:center;gap:5px;font-weight:600}
+.sev i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.sev.high{color:var(--accent-ink)} .sev.high i{background:var(--accent)}
+.sev.med{color:var(--ink-2)} .sev.med i{border:2px solid var(--accent)}
+.sev.info{color:var(--ink-3)} .sev.info i{background:var(--line-2)}
+.quote{margin:10px 0 0;padding:8px 10px;background:#FAF9F6;border:1px solid var(--line);border-radius:7px;font:12.5px/1.55 var(--mono);color:var(--ink-2);word-wrap:break-word}
+.quote b{background:var(--accent-hl);color:var(--ink);font-weight:600;border-radius:2px}
+.occ{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center;font-size:12.5px;color:var(--ink-3)}
+.occ button{height:24px;min-width:26px;padding:0 7px;border-radius:5px;border:1px solid var(--line-2);background:var(--surface);cursor:pointer;font-size:12px;font-weight:600}
+.occ button:hover{border-color:var(--accent);color:var(--accent-ink)}
+.why{margin:10px 0 0;font-size:14px;color:var(--ink-2)}
+.why b{color:var(--ink);font-weight:650}
+.rfi{margin-top:10px;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:8px;background:var(--accent-soft)}
+.rfi p{margin:0;flex:1;font-size:13.5px;color:var(--ink)}
+.rfi p span{font-weight:700;color:var(--accent-ink);margin-right:4px}
+.rfi .btn{flex:none;background:var(--surface);border-color:transparent}
+.empty{padding:28px 18px;text-align:center;color:var(--ink-2)}
+.hidden{display:none !important}
+.hint-short{display:none}
+/* rules */
+.rules{margin-top:40px}
+details.card{padding:0}
+details.card summary{cursor:pointer;list-style:none;padding:16px 18px;font-weight:650;display:flex;justify-content:space-between;align-items:center;gap:10px}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"+";font-size:20px;line-height:1;color:var(--ink-3)}
+details[open].card summary::after{content:"\2212"}
+.rule-groups{padding:0 18px 18px;columns:3 260px;column-gap:28px}
+.rule-group{break-inside:avoid;margin:0 0 16px}
+.rule-group h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3)}
+.rule-group ul{margin:0;padding:0;list-style:none;font-size:13.5px}
+.rule-group li{padding:3px 0;border-bottom:1px dashed var(--line);color:var(--ink-2)}
+/* CTA */
+.cta{margin:40px 0 0;padding:30px;border-radius:14px;background:var(--ink);color:#fff;display:grid;grid-template-columns:1.4fr auto;gap:24px;align-items:center}
+.cta h2{margin:0 0 8px;font-size:26px;letter-spacing:-.02em;line-height:1.15}
+.cta p{margin:0;color:#C9C8CF;max-width:620px}
+.cta ul{margin:12px 0 0;padding:0;list-style:none;color:#C9C8CF;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+.cta li::before{content:"";display:inline-block;width:6px;height:6px;background:var(--accent);border-radius:1px;margin-right:8px;vertical-align:2px}
+.cta .btn-primary{height:48px;padding:0 22px;font-size:15px}
+.cta small{display:block;margin-top:8px;color:#9A99A3;font-size:12.5px;text-align:center}
+footer{padding:34px 0 40px;color:var(--ink-3);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--ink-2);text-decoration:none}
+footer a:hover{color:var(--accent-ink)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:20}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.sample-tag{display:inline-block;font-size:11.5px;font-weight:650;color:var(--accent-ink);background:var(--accent-soft);padding:2px 8px;border-radius:999px;margin-left:6px}
+@media (max-width:900px){
+  .grid{grid-template-columns:1fr}
+  .sticky{position:static}
+  .doc{max-height:52vh}
+  .cta{grid-template-columns:1fr;padding:24px}
+}
+@media (max-width:520px){
+  .wrap{padding:0 14px}
+  .hero{padding:28px 0 16px}
+  .lede{font-size:15.5px}
+  .top-note .long{display:none}
+  .toolbar .btn{flex:1 1 calc(50% - 8px)}
+  .toolbar .spacer{display:none}
+  .toolbar #scanBtn{flex-basis:100%}
+  .input-card{padding:14px}
+  textarea{min-height:190px;font-size:13px}
+  .f{padding:12px 13px}
+  .rfi{flex-direction:column}
+  .rfi .btn{align-self:flex-start}
+  .res-head .btn{width:100%}
+  .hint-long{display:none} .hint-short{display:inline}
+  .cta .btn-primary{width:100%}
+}
+@media print{
+  .top,.input-card,.honest,.chips,.cta,.rules,.btn,.toolbar{display:none !important}
+  .grid{grid-template-columns:1fr}
+  .doc{max-height:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="https://www.conxorbit.com" rel="noopener">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <b>Bid Desk</b><span>by ConX Orbit</span>
+    </a>
+    <div class="top-note">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      <span>Free<span class="long"> · runs in your browser</span></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Free pre-bid tool for glazing &amp; roofing estimators</p>
+    <h1>Spec Trap Checker</h1>
+    <p class="lede">Paste a specification section and see the clauses that tend to cost money after award: blanks, delegated design, testing, warranties, LDs, bonds and scope gaps. Every flag comes with a short reason and an RFI line you can copy.</p>
+  </section>
+
+  <section class="card input-card" id="inputCard" aria-label="Specification input">
+    <div class="dropzone" aria-hidden="true">Drop a .txt or .pdf file to scan it</div>
+    <div class="label-row">
+      <label for="spec">Specification text <span id="sampleTag" class="sample-tag hidden">Illustrative sample</span></label>
+      <span class="meta" id="charCount">Paste text, or drop a .txt / .pdf file here</span>
+    </div>
+    <textarea id="spec" spellcheck="false" placeholder="Paste a section here, e.g. 08 44 13 Glazed Aluminum Curtain Walls, 08 41 13 Storefronts, 07 54 23 TPO Roofing ...&#10;&#10;Scanning starts as you paste."></textarea>
+    <div class="toolbar">
+      <button class="btn btn-primary" id="scanBtn" type="button">Scan for traps</button>
+      <button class="btn" id="sampleBtn" type="button">Try with sample text</button>
+      <button class="btn" id="fileBtn" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+        Open .txt / .pdf
+      </button>
+      <input type="file" id="fileInput" accept=".txt,.text,.md,.csv,.pdf,text/plain,application/pdf" class="hidden">
+      <span class="spacer"></span>
+      <button class="btn btn-ghost" id="clearBtn" type="button">Clear</button>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <div class="privacy">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E75B12" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+      <div><strong>Your text never leaves this page.</strong> The scan runs in your browser. Nothing is uploaded, stored or tracked, and there is no sign-up. The one exception: the first time you open a PDF, the page downloads the open-source pdf.js reader from cdnjs.cloudflare.com to read it. Your PDF itself stays on your device. Text files and pasted text work fully offline.</div>
+    </div>
+  </section>
+
+  <p class="honest"><strong>Rules-based scan to help you look.</strong> It can miss things and flag harmless text. A full Bid Desk brief is read by AI and checked by a person.</p>
+
+  <section id="results" class="hidden" aria-live="polite">
+    <div class="res-head">
+      <div>
+        <h2 id="resTitle"></h2>
+        <p class="res-sub" id="resSub"></p>
+      </div>
+      <button class="btn btn-dark" id="copyAllBtn" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+        Copy all as a list
+      </button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+    <div class="grid" id="grid">
+      <div class="card sticky">
+        <div class="panel-h"><h3>Your text, highlighted</h3><span class="meta"><span class="hint-long">Click a highlight to jump to its note</span><span class="hint-short">Tap a number</span></span></div>
+        <div class="doc" id="doc"></div>
+      </div>
+      <div>
+        <div class="list" id="list"></div>
+      </div>
+    </div>
+    <div class="card empty hidden" id="empty">
+      <p style="margin:0 0 6px;font-weight:650;color:var(--ink)">No rule matched this text.</p>
+      <p style="margin:0">That does not mean the section is clean. These rules only catch common wording. Check Part 1 (performance, submittals, QA, warranty) and Division 00/01 by hand, or send it to us for a full brief.</p>
+    </div>
+  </section>
+
+  <section class="rules">
+    <details class="card">
+      <summary><span>What it checks: <span id="ruleCount"></span> transparent rules in <span id="catCount"></span> groups</span></summary>
+      <div class="rule-groups" id="ruleGroups"></div>
+    </details>
+  </section>
+
+  <section class="cta" aria-label="Get a full brief">
+    <div>
+      <h2>Get a full brief on a live bid, free</h2>
+      <p>Send us the spec and drawings for a bid you are pricing now. You get back a short brief: scope, traps, exclusions to carry and the RFIs worth sending before bid day.</p>
+      <ul><li>Glazing, curtain wall, storefront</li><li>Low-slope roofing</li><li>Read by AI, checked by a person</li></ul>
+    </div>
+    <div>
+      <a class="btn btn-primary" id="ctaLink" href="mailto:ceoconxorbit@gmail.com?subject=Free%20Bid%20Desk%20brief">Get a full brief on a live bid, free</a>
+      <small>Opens your email app. No form.</small>
+    </div>
+  </section>
+
+  <footer>
+    <span>Bid Desk by ConX Orbit · <a href="https://www.conxorbit.com" rel="noopener">www.conxorbit.com</a></span>
+    <span>Not legal, engineering or contract advice. Always read the full documents.</span>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/*RULES_START*/
+var CATEGORIES = [
+  {id:"blank",  name:"Blanks & placeholders"},
+  {id:"design", name:"Design responsibility"},
+  {id:"test",   name:"Mockups & testing"},
+  {id:"warr",   name:"Warranty"},
+  {id:"money",  name:"Contract & payment risk"},
+  {id:"price",  name:"Bonds, allowances & pricing"},
+  {id:"subs",   name:"Substitutions"},
+  {id:"subm",   name:"Submittals & qualifications"},
+  {id:"code",   name:"Fire, impact & performance"},
+  {id:"roof",   name:"Roofing specifics"},
+  {id:"site",   name:"Schedule, site & phasing"},
+  {id:"scope",  name:"Scope gaps"}
+];
+
+// sev: high | med | info
+var RULES = [
+  // ---- Blanks & placeholders
+  {id:"blank-bracket", cat:"blank", sev:"high", title:"Unfilled bracketed placeholder",
+   re:/\[\s*(?:insert|enter|specify|select|edit|verify|fill\s*in|add|retain|delete|indicate|include)\b[^\]\n]{0,100}\]/gi,
+   why:"Editing notes left in the spec mean a value or decision was never made. Whatever you assume becomes your risk.",
+   rfi:"This placeholder was left unfilled. Please provide the intended requirement or value."},
+  {id:"blank-angle", cat:"blank", sev:"high", title:"Unfilled <angle-bracket> placeholder",
+   re:/<\s*(?:insert|enter|specify|select|number|name|value|fill|project|amount|date)\b[^>\n]{0,80}>/gi,
+   why:"Template fields like <Insert number> show the section was not finished for this project.",
+   rfi:"This field is still a template placeholder. Please confirm the required value for this project."},
+  {id:"blank-caps", cat:"blank", sev:"high", title:"ALL-CAPS template field",
+   re:/\b(?:INSERT|ENTER|SPECIFY|SELECT)\s+(?:[A-Z][A-Z'\/-]*\s?){1,5}\b/g, notBefore:/[\[<]\s*$/,
+   why:"Fields like INSERT FIRM NAME or SPECIFY MANUFACTURER mean the editor skipped a decision you will be held to.",
+   rfi:"This template field was not completed. Please provide the intended firm, product or value."},
+  {id:"blank-empty", cat:"blank", sev:"high", title:"Empty brackets or blank line",
+   re:/\[\s*\]|\(\s{0,3}\)|_{3,}/g,
+   why:"An empty [ ], ( ) or ____ usually stands where a number belonged: a warranty term, a pressure, a day count.",
+   rfi:"A value appears to be missing here (blank or empty brackets). Please provide the intended value."},
+  {id:"blank-unit", cat:"blank", sev:"high", title:"Unit with no number in front",
+   re:/(?:\b(?:be|of|to|at|minimum|maximum|min\.?|max\.?|than|exceed|least|equals?|approximately|rated)|[:=])\s+(?:psf|psi|mph|kPa|lbf|pcf|mils?|Btu)\b/gi,
+   why:"Text like \"not less than psf\" or \"wind speed: mph\" means the design value was dropped. Wind, uplift and pressure values drive system cost.",
+   rfi:"The numeric value appears to be missing before the unit. Please state the required value."},
+  {id:"blank-tbd", cat:"blank", sev:"med", title:"TBD / XX / ### values",
+   re:/\b(?:TBD|TBA|TBC|to\s+be\s+(?:determined|confirmed|decided|selected))\b|\bX{2,}\b|#{3,}/gi,
+   why:"Undecided values cannot be priced. If you guess low, the decision made later will be a change you may not get paid for.",
+   rfi:"This item is marked TBD/XX. Please provide the requirement, or confirm it will be handled as a change after award."},
+
+  // ---- Design responsibility
+  {id:"design-delegated", cat:"design", sev:"high", title:"Delegated design",
+   re:/\bdelegated[\s-]+design\b/gi,
+   why:"You (through your engineer) become responsible for designing the system. That means engineering fees, E&O exposure and redesign risk if loads change.",
+   rfi:"Please confirm the full extent of delegated design (system, anchorage, embeds, supports) and the design loads, deflection limits and movement criteria to be used."},
+  {id:"design-pe", cat:"design", sev:"high", title:"Professional engineer required",
+   re:/\b(?:licensed|registered|qualified)\s+(?:professional|structural)\s+engineer\b|\bprofessional\s+engineer\b|\bengineer\s+(?:licensed|registered)\s+in\s+the\s+(?:state|jurisdiction|province)\b/gi,
+   why:"A licensed engineer has to be hired and paid, and must be licensed in the project's state. Fees often exceed what estimators carry.",
+   rfi:"Please confirm the engineer must be licensed in the project jurisdiction and list the deliverables they must seal (calculations, shop drawings, anchorage, embeds)."},
+  {id:"design-db", cat:"design", sev:"high", title:"Design-build / design-assist",
+   re:/\bdesign[\s-]+(?:build|assist)\b/gi,
+   why:"Design-build or design-assist work shifts design scope and coordination time onto you, often before the price is locked.",
+   rfi:"Please define the design-build/design-assist scope, the deliverables expected, and whether design services are paid separately before award."},
+  {id:"design-perf", cat:"design", sev:"med", title:"Performance-based requirements",
+   re:/\bperformance\s+(?:requirements|criteria|based|specifications?)\b/gi,
+   why:"Performance specs say what the system must achieve, not what to build. You carry the risk of meeting the numbers.",
+   rfi:"Please confirm all performance criteria (loads, deflection, movement, air/water, thermal) are stated, and which criteria govern where Drawings and Specifications differ."},
+  {id:"design-by-contractor", cat:"design", sev:"high", title:"Contractor or manufacturer designs the system",
+   re:/\b(?:contractor|subcontractor|installer|manufacturer|fabricator)\s+shall\s+(?:be\s+responsible\s+for\s+(?:the\s+)?)?(?:design|engineer)(?:ing)?\b|\bengineered\s+by\s+(?:the\s+)?(?:contractor|manufacturer|installer|fabricator)\b/gi,
+   why:"Design is pushed to you or your supplier. Check that your supplier's quote actually includes engineering.",
+   rfi:"Please confirm which design elements are by the contractor/manufacturer and which are by the Engineer of Record (including anchorage to structure)."},
+  {id:"design-wind", cat:"design", sev:"med", title:"Wind loads / ASCE 7 design",
+   re:/\bASCE\s*7(?:-\d{2})?\b|\b(?:design|basic|ultimate|nominal)\s+wind\s+(?:speed|pressures?|loads?)\b|\brisk\s+category\s+(?:I{1,3}V?|IV|[1-4])\b|\bexposure\s+(?:category\s+)?[BCD]\b/gi,
+   why:"Wind speed, exposure and risk category set profile sizes, glass thickness, anchors and roof attachment. Edition changes (7-16 vs 7-22) can move pressures.",
+   rfi:"Please confirm the ASCE 7 edition, basic wind speed, risk category, exposure category and component and cladding pressures (including corner zones) to be used."},
+  {id:"design-deflection", cat:"design", sev:"med", title:"Deflection / movement limits",
+   re:/\bL\s*\/\s*(?:175|180|200|240|360|480|600)\b|\bdeflection\s+(?:limits?|criteria)\b|\b(?:inter-?story|interstory|floor|slab\s+edge)\s+(?:drift|deflection|movement)\b|\bthermal\s+movement\b/gi,
+   why:"Tight deflection (L/240, L/360) and building movement criteria can force deeper mullions, steel reinforcing or special anchors.",
+   rfi:"Please confirm deflection limits, interstory drift and slab-edge deflection values the system must accommodate."},
+
+  // ---- Mockups & testing
+  {id:"test-pcmockup", cat:"test", sev:"high", title:"Preconstruction / laboratory mockup",
+   re:/\b(?:pre-?construction(?:\s+(?:laboratory|lab|performance))?|laboratory|lab|performance)\s+(?:test\s+)?mock-?ups?\b|\bmock-?ups?\s+(?:shall\s+be\s+)?test(?:ed|ing)\b|\btest\s+mock-?ups?\b/gi,
+   why:"A lab mockup can cost tens of thousands to hundreds of thousands of dollars, adds weeks before fabrication and may need retesting after failures.",
+   rfi:"Please confirm mockup size and configuration, test lab, test sequence, who pays for testing and retesting, and whether the mockup schedule is included in the project schedule."},
+  {id:"test-mockup", cat:"test", sev:"med", title:"Field or visual mockup",
+   re:/\bmock-?ups?\b(?!\s+(?:shall\s+be\s+)?test)/gi, notBefore:/(?:pre-?construction|laboratory|lab|performance|test)\s+$/i,
+   why:"Field mockups take labor, material and schedule. Check whether they can stay in place as part of the work.",
+   rfi:"Please confirm mockup size, location, and whether an approved mockup may remain as part of the completed work."},
+  {id:"test-field", cat:"test", sev:"high", title:"Field water / air testing",
+   re:/\b(?:ASTM\s*E\s*-?\s*|E-?)(?:1105|783)\b|\bAAMA\s*(?:501\.2|502|503)\b|\bfield\s+(?:water|air|quality\s+control)?\s*test(?:s|ing)?\b|\bhose\s+(?:stream\s+)?test(?:s|ing)?\b/gi,
+   why:"Field tests (ASTM E1105, E783, AAMA 501.2, 503) need access, staff and repeat visits. Failures mean repair plus retest, usually at your cost.",
+   rfi:"Please confirm the number and location of field tests, who hires the testing agency, who pays for retests, and the access equipment to be provided by others."},
+  {id:"test-lab", cat:"test", sev:"med", title:"Laboratory performance test standards",
+   re:/\b(?:ASTM\s*E\s*-?\s*|E-?)(?:283|330|331|547|2357|1233)\b|\bAAMA\s*501(?:\.(?:1|4|5|6))?\b(?!\.)/gi,
+   why:"Lab test standards (E283 air, E331 water, E330 structural) set the pressures your system must pass. Supplier test reports must match the specified pressures.",
+   rfi:"Please confirm the test pressures for air infiltration, water penetration and structural tests, and whether existing manufacturer test reports are acceptable in lieu of project-specific testing."},
+  {id:"test-agency", cat:"test", sev:"med", title:"Testing agency, inspections and retests",
+   re:/\b(?:independent\s+)?testing\s+(?:agency|laboratory|lab)\b|\bspecial\s+inspections?\b|\bretest(?:s|ing|ed)?\b|\bre-test(?:s|ing|ed)?\b/gi,
+   why:"Who hires and pays the testing agency, and who pays for retests, is often buried in Division 01.",
+   rfi:"Please confirm who engages and pays the testing agency, and who pays for retesting after a failed test."},
+
+  // ---- Warranty
+  {id:"warr-special", cat:"warr", sev:"high", title:"Special or extended warranty",
+   re:/\bspecial\s+warrant(?:y|ies)\b|\bextended\s+warrant(?:y|ies)\b/gi,
+   why:"A special warranty goes beyond the standard one-year correction period. Confirm your manufacturer will issue exactly what is written.",
+   rfi:"Please confirm the special warranty form, term and scope, and whether the manufacturer's standard warranty form is acceptable."},
+  {id:"warr-years", cat:"warr", sev:"med", title:"Warranty term in years",
+   re:/\bwarrant(?:y|ies|ed)\b[^.\n]{0,60}?\b(?:\d{1,2}|two|three|five|ten|fifteen|twenty|thirty)(?:\s*\(\d{1,2}\))?\s*-?\s*years?\b|\b(?:\d{1,2}|two|three|five|ten|fifteen|twenty|thirty)(?:\s*\(\d{1,2}\))?\s*-?\s*years?\b[^.\n]{0,30}?\bwarrant(?:y|ies)\b/gi,
+   why:"Long terms (10, 15, 20, 30 years) cost money and may need inspections. Check the term matches what your supplier offers.",
+   rfi:"Please confirm the warranty term, its start date (Substantial Completion or installation), and whether it covers labor as well as material."},
+  {id:"warr-ndl", cat:"warr", sev:"high", title:"NDL / total system warranty",
+   re:/\bNDL\b|\bno[\s-]+dollar[\s-]+limit\b|\b(?:total|full|single[\s-]+source)\s+(?:roof(?:ing)?\s+)?system\s+warrant(?:y|ies)\b/gi,
+   why:"No-dollar-limit and total system warranties need manufacturer approval, inspections and fees, and restrict which components you can use.",
+   rfi:"Please confirm the NDL/system warranty term, covered components (including edge metal and insulation), and whether warranty fees are to be included in the bid."},
+  {id:"warr-wind", cat:"warr", sev:"high", title:"Wind speed warranty",
+   re:/\bwind\s+(?:speed\s+)?warrant(?:y|ies)\b|\bwarrant(?:y|ies|ed)\b[^.\n]{0,60}?\b\d{2,3}\s*mph\b|\b\d{2,3}\s*mph\b[^.\n]{0,60}?\bwarrant(?:y|ies|ed)\b|\bpeak\s+gusts?\b/gi,
+   why:"Wind speed warranties (for example 90 to 120 mph peak gust) usually need extra fastening, thicker membrane or upgraded edge metal.",
+   rfi:"Please confirm the warranted wind speed, how it is measured (peak gust or sustained, at what height), and whether a manufacturer-approved enhanced attachment pattern is required."},
+  {id:"warr-addition", cat:"warr", sev:"med", title:"Warranties stacked \"in addition to\" others",
+   re:/\bin\s+addition\s+to\s+(?:and\s+not\s+in\s+lieu\s+of\s+)?(?:the\s+)?(?:other\s+)?(?:warranties|rights|remedies|manufacturer'?s\s+warranty|standard\s+warranty)\b|\bnot\s+in\s+lieu\s+of\b|\bshall\s+not\s+(?:limit|deprive|reduce)\b[^.\n]{0,40}\b(?:rights|remedies|warranty)/gi,
+   why:"Stacked warranties mean you can be pursued under more than one warranty at once, and the shorter one does not cap your exposure.",
+   rfi:"Please confirm how the special warranty relates to the general warranty and other remedies, and whether the shorter term governs for overlapping coverage."},
+  {id:"warr-installer", cat:"warr", sev:"med", title:"Installer / contractor workmanship warranty",
+   re:/\b(?:installer|contractor|applicator|subcontractor|erector)'?s?\s+(?:special\s+|workmanship\s+)?warrant(?:y|ies)\b|\bworkmanship\s+warrant(?:y|ies)\b/gi,
+   why:"Your own company signs this one. Multi-year workmanship warranties are a balance-sheet liability.",
+   rfi:"Please confirm the term and form of the installer's warranty and whether it may run concurrently with the manufacturer's warranty."},
+  {id:"warr-finish", cat:"warr", sev:"info", title:"Finish or insulating glass warranty",
+   re:/\bAAMA\s*26(?:03|04|05)\b|\b(?:finish|coating|insulating\s+glass|IGU|seal)\s+(?:failure|warrant(?:y|ies))\b|\blaminated\s+glass\b[^.\n]{0,40}\bwarrant/gi,
+   why:"AAMA 2605 finishes and IG units carry their own warranties (often 10 to 20 years). Make sure your supplier's terms match.",
+   rfi:"Please confirm the required finish warranty term (AAMA 2604 vs 2605) and insulating glass seal warranty term."},
+
+  // ---- Contract & payment risk
+  {id:"money-ld", cat:"money", sev:"high", title:"Liquidated damages",
+   re:/\bliquidated\s+damages\b|\$\s?[\d,]+(?:\.\d{2})?\s*(?:per|\/|a|each)\s*(?:calendar\s+|working\s+)?day\b/gi,
+   why:"LDs are charged per day of delay and often flow down to you even when the delay started upstream.",
+   rfi:"Please confirm the LD amount, which milestones it applies to, and whether LDs are passed down to subcontractors and capped."},
+  {id:"money-retainage", cat:"money", sev:"med", title:"Retainage",
+   re:/\bretainage\b|\bretention\b(?=[^.\n]{0,40}(?:%|percent))|\bretain(?:ed)?\s+(?:\d{1,2}|ten|five)\s*(?:%|percent)/gi,
+   why:"Retainage holds back part of each payment, often until the whole project closes out, which can be long after your work is done.",
+   rfi:"Please confirm the retainage rate, whether it reduces at 50% completion, and whether it is released at completion of our scope rather than project closeout."},
+  {id:"money-paid", cat:"money", sev:"high", title:"Pay-if-paid / pay-when-paid",
+   re:/\bpay[\s-]+(?:if|when)[\s-]+paid\b|\bcondition\s+precedent\s+to\s+(?:any\s+)?payment\b|\bafter\s+(?:the\s+)?(?:general\s+)?contractor\s+(?:has\s+)?receive[sd]?\s+payment\b|\breceipt\s+of\s+payment\s+from\s+(?:the\s+)?owner\b/gi,
+   why:"Pay-if-paid can mean you are never paid if the owner does not pay the GC. Enforceability depends on the state.",
+   rfi:"Please confirm the payment terms and whether payment to subcontractors is conditioned on the Owner's payment to the Contractor."},
+  {id:"money-indemnity", cat:"money", sev:"high", title:"Indemnification / hold harmless",
+   re:/\bindemnif(?:y|ies|ied|ication)\b|\bhold\s+harmless\b|\bsave\s+harmless\b/gi,
+   why:"Broad indemnity can make you pay for losses you did not cause, and may exceed what your insurance covers.",
+   rfi:"Please confirm the indemnity is limited to the extent caused by our negligence, and provide the insurance requirements that support it."},
+  {id:"money-consequential", cat:"money", sev:"high", title:"Consequential damages",
+   re:/\bconsequential\s+damages\b|\bincidental\s+damages\b|\bloss\s+of\s+(?:use|profits?|revenue|business)\b/gi,
+   why:"Without a mutual waiver you can be liable for the owner's lost rent, business interruption or lost profit after a leak or delay.",
+   rfi:"Please confirm whether a mutual waiver of consequential damages applies to subcontractors."},
+  {id:"money-nodelay", cat:"money", sev:"high", title:"No damages for delay",
+   re:/\bno[\s-]+damages?[\s-]+for[\s-]+delays?\b|\b(?:sole|only|exclusive)\s+remedy\b[^.\n]{0,80}?\b(?:extension\s+of\s+time|time\s+extension)\b|\bnot\s+be\s+entitled\s+to\s+(?:any\s+)?(?:additional\s+)?(?:compensation|damages|costs?)\b[^.\n]{0,60}?\bdelay/gi,
+   why:"Delays you did not cause would earn you time but no money for extra labor, storage or remobilization.",
+   rfi:"Please confirm whether delay costs caused by others (including resequencing and remobilization) are compensable."},
+  {id:"money-final", cat:"money", sev:"med", title:"\"Decision is final\" clause",
+   re:/\b(?:owner|architect|engineer|consultant|construction\s+manager)(?:'?s)?\s+(?:representative(?:'s)?\s+)?(?:decision|determination|interpretation|judgment|opinion)s?\s+(?:shall\s+be|is|are|will\s+be)\s+(?:final|conclusive|binding)\b|\bsole\s+(?:discretion|judgment|judge)\b|\bfinal\s+and\s+(?:binding|conclusive)\b/gi,
+   why:"Gives one party the last word on disputes, acceptance or \"equal\" products, with no route to appeal.",
+   rfi:"Please confirm the dispute resolution process that applies if we disagree with a decision under this clause."},
+  {id:"money-nocost", cat:"money", sev:"med", title:"Costs placed on the contractor",
+   re:/\bat\s+no\s+(?:additional\s+|extra\s+)?(?:cost|expense|charge)\s+to\s+(?:the\s+)?owner\b|\bat\s+(?:the\s+)?(?:contractor|subcontractor|installer)'?s\s+(?:sole\s+|own\s+)?(?:expense|cost)\b|\bwithout\s+additional\s+(?:cost|compensation|charge)\b/gi,
+   why:"Every \"at no cost to Owner\" is a cost to someone. Price it or exclude it.",
+   rfi:"Please confirm the scope of work covered by this \"no additional cost\" provision so it can be priced."},
+
+  // ---- Bonds, allowances & pricing
+  {id:"price-bond", cat:"price", sev:"med", title:"Bonds",
+   re:/\b(?:\d{2,3}\s*(?:%|percent)\s+)?(?:payment|performance|bid|maintenance|warranty|labor\s+and\s+material)\s+(?:and\s+(?:payment|performance)\s+)?bonds?\b|\bsurety\b/gi,
+   why:"Bonds cost about 0.5 to 3 percent of the contract and use your bonding capacity. Maintenance or warranty bonds can run for years.",
+   rfi:"Please confirm which bonds are required from subcontractors, the bond amount (percent of contract), and whether bond cost is to be included in the base bid."},
+  {id:"price-allowance", cat:"price", sev:"med", title:"Allowance",
+   re:/\b(?:cash\s+|contingency\s+|quantity\s+)?allowances?\b/gi,
+   why:"Allowances must be carried exactly as written. Check what is inside it (material only, or labor, markup and tax too).",
+   rfi:"Please confirm the allowance amount and whether it includes labor, installation, overhead, profit and tax."},
+  {id:"price-unit", cat:"price", sev:"med", title:"Unit prices",
+   re:/\bunit\s+(?:prices?|rates?|costs?)\b/gi,
+   why:"Unit prices (deck replacement, wet insulation, extra anchors) get used against you if quantities are bigger than shown.",
+   rfi:"Please confirm the unit price items, the units of measure, any included quantity in the base bid, and how quantities will be verified."},
+  {id:"price-alt", cat:"price", sev:"info", title:"Alternates",
+   re:/\b(?:add|deduct|bid)\s+alternates?\b|\balternate\s+(?:no\.?|number|#)\s*\d+/gi,
+   why:"Alternates change scope and are easy to misprice under bid-day pressure.",
+   rfi:"Please confirm the full scope of each alternate and whether alternates are priced as add or deduct to the base bid."},
+  {id:"price-firm", cat:"price", sev:"med", title:"Firm price / no escalation",
+   re:/\bprices?\s+(?:shall\s+)?(?:remain|be\s+held)\s+(?:firm|fixed|valid)\b|\bno\s+(?:price\s+)?escalation\b|\bfirm\s+(?:fixed\s+)?price\b|\b(?:bid|proposal)s?\s+(?:shall\s+)?(?:remain|be)\s+valid\s+for\b/gi,
+   why:"Aluminum, glass and roofing material prices move. A long price hold without escalation is a real cost.",
+   rfi:"Please confirm the price validity period and whether material escalation will be considered for aluminum, glass or roofing materials."},
+
+  // ---- Substitutions
+  {id:"subs-deadline", cat:"subs", sev:"high", title:"Substitution deadline or prior approval",
+   re:/\bsubstitution(?:s|\s+requests?)?\b[^.\n]{0,80}?\b(?:\d{1,2}|five|seven|ten|fourteen|fifteen|thirty)\s*(?:\(\d+\)\s*)?(?:calendar\s+|working\s+|business\s+)?days\b|\bprior\s+approval\b|\bpre-?bid\s+(?:approval|substitution)s?\b/gi,
+   why:"Miss the substitution window and you are locked into the listed products, even if your supplier is cheaper or faster.",
+   rfi:"Please confirm the deadline and procedure for substitution requests, and whether the following product will be accepted: [your product]."},
+  {id:"subs-none", cat:"subs", sev:"high", title:"No substitutions",
+   re:/\bno\s+substitutions?\b|\bsubstitutions?\s+(?:will\s+|shall\s+)?not\s+(?:be\s+)?(?:permitted|allowed|accepted|considered)\b|\bwithout\s+substitution\b/gi,
+   why:"Only listed products can be bid. If the listed manufacturer will not quote you, you cannot price the work.",
+   rfi:"Please confirm whether substitutions are permitted before bid, and list any manufacturers already accepted."},
+  {id:"subs-equal", cat:"subs", sev:"med", title:"\"Or equal\" / \"approved equal\"",
+   re:/\bor\s+(?:an?\s+)?(?:approved\s+)?equal\b|\bapproved\s+equal\b|\bequivalent\s+as\s+approved\b|\bor\s+equivalent\b/gi,
+   why:"\"Or equal\" sounds open, but approval usually happens after award. If the equal is rejected, you supply the named product at your cost.",
+   rfi:"Please confirm whether the following product is acceptable as an equal before bid: [your product]."},
+  {id:"subs-bod", cat:"subs", sev:"info", title:"Basis of design / sole source",
+   re:/\bbasis[\s-]+of[\s-]+design\b|\bsole[\s-]+source\b|\bno\s+known\s+equal\b/gi,
+   why:"Other manufacturers must match the basis-of-design product's sightlines, performance and finish, which they may not do exactly.",
+   rfi:"Please confirm which basis-of-design attributes (sightlines, profile depth, performance, finish) are mandatory for other listed manufacturers."},
+
+  // ---- Submittals & qualifications
+  {id:"subm-sealed", cat:"subm", sev:"high", title:"Signed and sealed calculations",
+   re:/\b(?:signed\s+and\s+sealed|sealed\s+and\s+signed|stamped\s+and\s+signed|bearing\s+the\s+(?:seal|stamp))\b|\b(?:structural|engineering|design)\s+calculations\b/gi,
+   why:"Sealed calculations mean paid engineering, and review cycles before you can fabricate.",
+   rfi:"Please confirm which submittals must be signed and sealed, the jurisdiction of licensure, and the review period allowed for each resubmittal."},
+  {id:"subm-bim", cat:"subm", sev:"med", title:"BIM / 3D model requirements",
+   re:/\bBIM\b|\bLOD\s*\d{3}\b|\bRevit\b|\b3-?D\s+(?:model(?:s|ing)?|coordination)\b|\bclash\s+detection\b|\bnative\s+(?:file|format|CAD)s?\b/gi,
+   why:"BIM deliverables at LOD 300 to 400 and coordination meetings take drafting hours that most glazing and roofing estimates do not carry.",
+   rfi:"Please confirm the BIM deliverables required from our trade (LOD, software, file format, coordination meetings) or whether 2D shop drawings are acceptable."},
+  {id:"subm-shop", cat:"subm", sev:"info", title:"Detailed shop drawing requirements",
+   re:/\bfull[\s-]+size\s+details?\b|\bshop\s+drawings?\s+shall\s+(?:include|show|indicate)\b|\bstructural\s+(?:shop\s+)?drawings?\b|\bcolor\s+samples?\b|\bsamples?\s+for\s+(?:verification|initial\s+selection)\b/gi,
+   why:"Full-size details, special samples and many resubmittal rounds add drafting and lead time.",
+   rfi:"Please confirm shop drawing content requirements, number of sample rounds, and the review period."},
+  {id:"subm-qual", cat:"subm", sev:"med", title:"Installer / manufacturer qualifications",
+   re:/\b(?:\d{1,2}|three|five|ten)\s*(?:\(\d+\)\s*)?years?\s+(?:of\s+)?(?:documented\s+|successful\s+|continuous\s+)?experience\b|\bmanufacturer[\s-]+(?:approved|certified|authorized|licensed)\s+(?:installer|applicator|contractor)\b|\bsimilar\s+(?:in\s+(?:size|scope)\s+)?projects?\b/gi,
+   why:"If you cannot show the required experience or manufacturer approval, your bid can be rejected after award.",
+   rfi:"Please confirm the qualification documents required with the bid and whether equivalent experience will be considered."},
+
+  // ---- Fire, impact & performance
+  {id:"code-fire", cat:"code", sev:"high", title:"Fire rating / perimeter fire containment",
+   re:/\bfire[\s-]+(?:rated|rating|resistance|resistive|protective)\b|\b\d\s*-?\s*hour\s+(?:rated|rating|fire|assembly)\b|\bperimeter\s+fire\s+(?:containment|barrier)\b|\bsafing\b|\bNFPA\s*(?:285|80|252|257)\b|\bASTM\s*E\s*-?\s*(?:119|2307)\b|\bUL\s*(?:263|9|10B|10C)\b/gi,
+   why:"Fire-rated glazing, spandrel and perimeter containment use different products and listings, and are often missed between glazing, fireproofing and firestopping scopes.",
+   rfi:"Please confirm the location and rating of fire-rated glazing and who provides perimeter fire containment (safing, smoke seal) at the slab edge."},
+  {id:"code-noa", cat:"code", sev:"high", title:"Miami-Dade NOA / Florida product approval",
+   re:/\bMiami[\s-]?Dade\b|\bNOA\b|\bnotice\s+of\s+acceptance\b|\bHVHZ\b|\bhigh[\s-]+velocity\s+hurricane\s+zone\b|\bFlorida\s+(?:Building\s+Code\s+)?product\s+approval\b|\bTAS\s*-?\s*(?:201|202|203)\b/gi,
+   why:"Only products with a current approval at the required pressure can be used. That often rules out standard systems and adds anchor and glass costs.",
+   rfi:"Please confirm whether a Miami-Dade NOA is required or Florida Product Approval is acceptable, and the design pressures the approval must meet."},
+  {id:"code-impact", cat:"code", sev:"high", title:"Impact-resistant glazing (ASTM E1886 / E1996)",
+   re:/\b(?:ASTM\s*E\s*-?\s*|E-?)(?:1886|1996)\b|\b(?:large|small)[\s-]+missile\b|\bimpact[\s-]+(?:resistant|rated)\b|\bmissile\s+impact\b|\bwind[\s-]?borne\s+debris\b/gi,
+   why:"Impact glazing changes glass make-up, frames, anchors and lead times, and must be tested as a full assembly.",
+   rfi:"Please confirm which elevations and heights require impact-resistant glazing, missile level, and whether shutters are an acceptable alternative."},
+  {id:"code-blast", cat:"code", sev:"high", title:"Blast, forced-entry or ballistic glazing",
+   re:/\bblast[\s-]+(?:resistant|resistance|mitigat\w*|hazard|loads?)\b|\bASTM\s*F\s*-?\s*(?:1642|2912)\b|\bforced[\s-]+entry\b|\bballistic\b|\bbullet[\s-]+resistant\b|\bUL\s*752\b/gi,
+   why:"Security glazing is a specialty scope with heavy frames, special anchors and testing. It is easy to miss in a general glazing section.",
+   rfi:"Please confirm the locations and the required blast, forced-entry or ballistic performance levels, and whether design is delegated."},
+  {id:"code-thermal", cat:"code", sev:"med", title:"Thermal performance (U-factor, SHGC, NFRC)",
+   re:/\bU-?(?:factor|value)s?\b|\bSHGC\b|\bsolar\s+heat\s+gain\b|\bNFRC\s*\d*\b|\bCRF\b|\bcondensation\s+resistance\b|\bthermally[\s-]+(?:broken|improved)\b|\bthermal\s+(?:break|performance)\b/gi,
+   why:"Low U-factor and SHGC values can force triple glazing, warm-edge spacers or a different framing system. NFRC-rated values may need project-specific certification.",
+   rfi:"Please confirm whether thermal values apply to the whole assembly (NFRC-rated) or center of glass, and whether NFRC certification labels are required."},
+  {id:"code-acoustic", cat:"code", sev:"med", title:"Acoustic performance (STC / OITC)",
+   re:/\bSTC\b|\bOITC\b|\bsound\s+transmission\b|\bacoustic(?:al)?\s+(?:performance|rating|requirements?)\b/gi,
+   why:"STC/OITC targets often need laminated or asymmetric glass and tested assemblies, which cost more than standard units.",
+   rfi:"Please confirm the STC/OITC values and whether they apply to the glass make-up or the full tested assembly."},
+  {id:"code-bird", cat:"code", sev:"info", title:"Bird-safe or fritted glass",
+   re:/\bbird[\s-]+(?:safe|friendly)\b|\bfrit(?:ted)?\b|\bthreat\s+factor\b/gi,
+   why:"Bird-safe and frit patterns add cost and lead time and can limit glass suppliers.",
+   rfi:"Please confirm the locations and frit pattern / bird-safe threat factor required."},
+
+  // ---- Roofing specifics
+  {id:"roof-fm", cat:"roof", sev:"high", title:"FM Global approval / uplift class",
+   re:/\b(?:FM\s*(?:Global\s*)?(?:Class\s*)?|Class\s*)1-\d{2,3}\b|\bFM\s*(?:Global|Approved|Approvals?)\b|\bFactory\s+Mutual\b|\bFM\s*(?:4470|4450|4435)\b|\bRoofNav\b|\b(?:Loss\s+Prevention\s+)?Data\s+Sheet\s+1-\d{2}\b/gi,
+   why:"An FM 1-90 or higher rating fixes the assembly and fastening pattern. Corner and perimeter zones usually need more fasteners or adhesive.",
+   rfi:"Please confirm the required FM rating for field, perimeter and corner zones, and whether an FM-listed assembly (RoofNav) must be submitted."},
+  {id:"roof-uplift", cat:"roof", sev:"high", title:"Wind uplift pressures / roof zones",
+   re:/\b(?:wind\s+)?uplift\s+(?:pressures?|resistance|ratings?|requirements?|loads?)\b|\b(?:corner|perimeter|field)\s+zones?\b|\benhanced\s+(?:fastening|attachment)\b/gi,
+   why:"Uplift pressures by zone set fastener density and insulation attachment. Missing or mismatched zone values are a common pricing gap.",
+   rfi:"Please provide design uplift pressures for field, perimeter and corner zones and confirm the zone widths."},
+  {id:"roof-es1", cat:"roof", sev:"med", title:"ANSI/SPRI ES-1 edge securement",
+   re:/\b(?:ANSI\s*\/\s*)?SPRI\s*(?:\/\s*FM\s*4435\s*\/\s*)?ES-?1\b|\bES-1\b|\bSPRI\s*(?:RP-4|WD-1|GT-1)\b|\bRP-4\b/gi,
+   why:"Code-compliant edge metal must be tested to ES-1. Shop-fabricated edge metal may not qualify, so pre-manufactured systems can cost more.",
+   rfi:"Please confirm whether shop-fabricated edge metal is acceptable or a tested, pre-manufactured ES-1 edge system is required."},
+  {id:"roof-wet", cat:"roof", sev:"high", title:"Wet insulation / moisture survey",
+   re:/\bwet\s+(?:or\s+damaged\s+)?insulation\b|\b(?:infrared|IR|nuclear|capacitance|impedance|moisture)\s+(?:scan|survey|testing|meter|mapping)\b|\bcore\s+(?:cuts?|samples?)\b/gi,
+   why:"Unknown amounts of wet insulation are a classic quantity trap on re-roofs and recovers.",
+   rfi:"Please provide the moisture survey and confirm how wet insulation will be quantified and paid (included quantity or unit price)."},
+  {id:"roof-hazmat", cat:"roof", sev:"high", title:"Asbestos / hazardous materials",
+   re:/\basbestos\b|\bACM\b|\babatement\b|\bhazardous\s+materials?\b|\bPCBs?\b|\blead[\s-]+based\s+paint\b/gi,
+   why:"Abatement needs licensed contractors, notifications and disposal. Assuming the old roof is clean can wreck a re-roof price.",
+   rfi:"Please provide the hazardous materials survey and confirm whether abatement of asbestos-containing roofing or mastics is in our scope or by others."},
+  {id:"roof-tearoff", cat:"roof", sev:"med", title:"Tear-off, deck repair and existing roof",
+   re:/\btear[\s-]?off\b|\bremove\s+(?:the\s+)?existing\s+roof(?:ing)?\b|\bdeck\s+(?:repair|replacement)\b|\breplace\s+(?:deteriorated|damaged|corroded)\s+(?:metal\s+|wood\s+)?deck/gi,
+   why:"Deck condition is unknown until tear-off. Without a unit price or allowance, the replacement cost lands on you.",
+   rfi:"Please confirm the existing roof layers to be removed and how deck repair or replacement will be quantified and paid."},
+  {id:"roof-daily", cat:"roof", sev:"med", title:"Daily watertight / temporary roofing",
+   re:/\bwatertight\s+(?:condition\s+)?(?:at\s+)?(?:the\s+)?end\s+of\s+(?:each|every)\s+(?:day|work\s*day|shift)\b|\btemporary\s+roof(?:ing)?\b|\bnight\s+seals?\b|\bwater\s*cut-?offs?\b/gi,
+   why:"Daily tie-ins and night seals slow production and add material, especially on occupied buildings.",
+   rfi:"Please confirm the daily dry-in requirements and whether temporary roofing is required before the permanent roof."},
+  {id:"roof-slope", cat:"roof", sev:"med", title:"Tapered insulation / drainage",
+   re:/\btapered\s+insulation\b|\bcrickets?\b|\bsaddles?\b|\b1\/4\s*(?:inch|in\.?|")?\s*per\s+(?:foot|ft)\b|\bpositive\s+drainage\b|\bponding\b/gi,
+   why:"Tapered layouts and crickets are often under-drawn. The layout you price may not match the one you have to build.",
+   rfi:"Please confirm the tapered insulation layout, minimum thickness at drains, and whether a manufacturer tapered design is acceptable."},
+  {id:"roof-cool", cat:"roof", sev:"info", title:"Cool roof / reflectance",
+   re:/\bcool\s+roof\b|\bCRRC\b|\bSRI\b|\bsolar\s+reflectance\b|\bENERGY\s+STAR\b|\bTitle\s+24\b/gi,
+   why:"Reflectance and SRI requirements can rule out some membrane colors and products.",
+   rfi:"Please confirm the required initial/aged solar reflectance or SRI value and the rating program to be used."},
+
+  // ---- Schedule, site & phasing
+  {id:"site-occupied", cat:"site", sev:"high", title:"Occupied building",
+   re:/\boccupied\s+(?:building|facility|space|premises|areas?)\b|\b(?:building|facility)\s+(?:will\s+|shall\s+)?(?:remain|be)\s+(?:occupied|in\s+operation|operational|open)\b|\bcontinuous\s+(?:operation|occupancy)\b/gi,
+   why:"Working over or beside occupants means protection, odor and noise controls, restricted access and slower production.",
+   rfi:"Please confirm occupancy during the work, protection requirements, and any restrictions on odors, noise, deliveries and access."},
+  {id:"site-phasing", cat:"site", sev:"med", title:"Phasing / sequencing",
+   re:/\bphasing\b|\bphased\s+(?:construction|work|installation|schedule)\b|\bin\s+(?:\d+|two|three|four|multiple|several)\s+phases\b|\bsequenc(?:e|ing)\s+of\s+(?:the\s+)?(?:work|construction)\b/gi,
+   why:"Each phase means extra mobilizations, setups and tie-ins. Phase counts are often missing from bid forms.",
+   rfi:"Please confirm the number of phases, their sequence and durations, and whether mobilizations per phase can be priced separately."},
+  {id:"site-hours", cat:"site", sev:"med", title:"Restricted working hours",
+   re:/\b(?:work(?:ing)?|construction|permitted|allowable)\s+hours\b|\bhours\s+of\s+(?:work|construction)\b|\b(?:night|weekend|overtime)\s+(?:work|shifts?|hours)\b|\b(?:after|off)[\s-]hours\b|\bbetween\s+(?:the\s+hours\s+of\s+)?\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)/gi,
+   why:"Short days, nights or weekends raise labor rates and cut production.",
+   rfi:"Please confirm the permitted working hours and whether premium-time work is required to meet the schedule."},
+  {id:"site-schedule", cat:"site", sev:"med", title:"Schedule constraints",
+   re:/\btime\s+is\s+of\s+the\s+essence\b|\b(?:within|in)\s+(?:\d{1,3}|thirty|sixty|ninety)\s*(?:\(\d+\)\s*)?(?:calendar|working|consecutive)\s+days\b|\bmilestones?\b|\bnot\s+later\s+than\b|\bcompletion\s+date\b|\bsubstantial\s+completion\b/gi,
+   why:"Fixed dates, short durations and milestones decide crew size and premium time, and are often tied to LDs.",
+   rfi:"Please confirm the start date, duration and milestone dates for our scope, and allowance for fabrication lead time after shop drawing approval."},
+  {id:"site-lead", cat:"site", sev:"info", title:"Lead times and material release",
+   re:/\blong[\s-]+lead\b|\blead\s+times?\b|\bfabrication\s+(?:shall|may)\s+not\s+(?:begin|commence|start)\b|\bstored\s+(?:materials?\s+)?(?:on|off)[\s-]+site\b/gi,
+   why:"Glass, aluminum and roofing lead times can exceed the schedule; stored materials may not be paid until installed.",
+   rfi:"Please confirm whether stored materials (on- or off-site) are paid before installation and the earliest release date for fabrication."},
+  {id:"site-logistics", cat:"site", sev:"info", title:"Site logistics and access",
+   re:/\bcranes?\b|\bhoist(?:s|ing)?\b|\bswing\s+stages?\b|\bstaging\s+areas?\b|\blaydown\b|\b(?:air|outside\s+air)\s+intakes?\b|\bkettles?\b|\bodou?rs?\b|\bfumes\b/gi,
+   why:"Cranes, hoists, swing stages, kettles and odor control near air intakes are real costs. Check who provides and pays.",
+   rfi:"Please confirm who provides cranes, hoists, staging and laydown, and any restrictions near air intakes or for kettles and odor control."},
+
+  // ---- Scope gaps
+  {id:"scope-others", cat:"scope", sev:"high", title:"\"By others\" / not in contract",
+   re:/\b(?:by|furnished\s+by|provided\s+by|installed\s+by|performed\s+by)\s+(?:others|other\s+(?:trades|sections|contractors))\b|\bNIC\b|\bnot\s+in\s+(?:the\s+)?contract\b/gi,
+   why:"\"By others\" rarely names who. Gaps at the edges of your scope tend to come back to you during the job.",
+   rfi:"Please identify which section and trade provides the items noted \"by others\" here."},
+  {id:"scope-coord", cat:"scope", sev:"med", title:"\"Coordinate with\" another trade",
+   re:/\bcoordinat(?:e|ion|ed)\s+(?:the\s+)?(?:work\s+)?with\b/gi,
+   why:"\"Coordinate with\" often hides interface work (blocking, flashing, air barrier tie-ins) that nobody prices.",
+   rfi:"Please confirm the division of responsibility for interface items at this coordination point (who furnishes and who installs)."},
+  {id:"scope-open", cat:"scope", sev:"med", title:"Open-ended scope language",
+   re:/\bas\s+(?:required|necessary|needed)\b|\bwhether\s+or\s+not\s+(?:specifically\s+)?(?:shown|specified|indicated)\b|\bincluding,?\s+but\s+not\s+limited\s+to\b|\ball\s+(?:necessary|required)\s+(?:accessories|components|items|work|labor)\b|\bcomplete\s+(?:and\s+)?(?:watertight\s+)?(?:system|installation)\b/gi,
+   why:"\"As required\" and \"not limited to\" make scope whatever someone later says it is.",
+   rfi:"Please list the specific items intended to be included under this general language."},
+  {id:"scope-interface", cat:"scope", sev:"med", title:"Interface items: who owns it?",
+   re:/\bperimeter\s+(?:sealants?|joints?)\b|\bair\s+barrier\s+transitions?\b|\btransition\s+membranes?\b|\b(?:wood\s+)?blocking\b|\bnailers?\b|\bcounter-?flashings?\b|\bcopings?\b|\bembeds?\b|\bembedded\s+(?:plates?|anchors?)\b|\bsill\s+pans?\b/gi,
+   why:"Perimeter sealant, transitions, blocking, embeds, coping and counterflashing sit between trades and are the most common double-miss.",
+   rfi:"Please confirm which section furnishes and installs this interface item."},
+  {id:"scope-stringent", cat:"scope", sev:"med", title:"\"Most stringent governs\" clause",
+   re:/\b(?:more|most)\s+(?:stringent|restrictive|costly|expensive)\b|\b(?:greater|higher)\s+(?:quantity|quality)\b[^.\n]{0,30}\bgovern|\bin\s+(?:case|the\s+event)\s+of\s+(?:a\s+|any\s+)?(?:conflict|discrepanc\w*)/gi,
+   why:"Where drawings and specs conflict, you are assumed to have priced the more expensive option.",
+   rfi:"We note a possible conflict on this item. Please confirm which requirement governs so it can be priced."},
+  {id:"scope-verify", cat:"scope", sev:"med", title:"Field verify / existing conditions",
+   re:/\bfield[\s-]+verif(?:y|ied|ication)\b|\bverify\s+(?:all\s+)?(?:existing\s+)?(?:conditions|dimensions)\b|\bexisting\s+conditions\b/gi,
+   why:"You take on the risk that existing conditions differ from the drawings.",
+   rfi:"Please provide existing condition information (surveys, as-builts) and confirm how differing conditions will be handled."}
+];
+/*RULES_END*/
+
+/*ENGINE_START*/
+function scanText(text, rules) {
+  rules = rules || RULES;
+  var hits = [];
+  for (var r = 0; r < rules.length; r++) {
+    var rule = rules[r];
+    var re = new RegExp(rule.re.source, rule.re.flags.indexOf("g") >= 0 ? rule.re.flags : rule.re.flags + "g");
+    var m, count = 0;
+    while ((m = re.exec(text)) !== null) {
+      if (m[0].length === 0) { re.lastIndex++; continue; }
+      // trim leading whitespace / punctuation captured by context patterns
+      var s = m.index, e = m.index + m[0].length;
+      while (s < e && /[\s:=]/.test(text[s])) s++;
+      while (e > s && /\s/.test(text[e - 1])) e--;
+      if (e <= s) continue;
+      if (rule.notBefore && rule.notBefore.test(text.slice(Math.max(0, s - 40), s))) continue;
+      hits.push({rule: rule, start: s, end: e, text: text.slice(s, e)});
+      if (++count >= 60) break;
+    }
+  }
+  return hits;
+}
+/*ENGINE_END*/
+
+if (typeof module !== "undefined") { module.exports = {RULES: RULES, CATEGORIES: CATEGORIES, scanText: scanText}; }
+
+if (typeof document !== "undefined") (function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var spec = $("spec"), doc = $("doc"), list = $("list"), chips = $("chips");
+  var catName = {}; CATEGORIES.forEach(function (c) { catName[c.id] = c.name; });
+  var SEV_LABEL = {high: "High", med: "Check", info: "Note"};
+  var SEV_ORDER = {high: 0, med: 1, info: 2};
+  var findings = [], activeCat = null, lastText = null;
+
+  var SAMPLE = [
+    "ILLUSTRATIVE SAMPLE. Written for this tool, not taken from a real project.",
+    "",
+    "SECTION 08 44 13 - GLAZED ALUMINUM CURTAIN WALLS",
+    "",
+    "1.4 PERFORMANCE REQUIREMENTS",
+    "A. Delegated Design: Engage a qualified professional engineer to design the curtain wall system, including anchorage to structure.",
+    "B. Wind Loads: Design pressures as indicated on Drawings, but not less than psf.",
+    "",
+    "1.6 ACTION SUBMITTALS",
+    "A. Structural calculations, signed and sealed by the qualified professional engineer.",
+    "",
+    "1.8 QUALITY ASSURANCE",
+    "A. Preconstruction Laboratory Mockup: Test per ASTM E283, E331 and E330 before fabrication.",
+    "B. Field Testing: Test installed areas per AAMA 501.2 at three locations selected by Architect.",
+    "",
+    "1.10 WARRANTY",
+    "A. Special Warranty: Manufacturer agrees to repair or replace components that fail within [Insert number] years.",
+    "",
+    "2.1 MANUFACTURERS",
+    "A. Manufacturer: [INSERT MANUFACTURER]. No substitutions will be considered after bid opening.",
+    "",
+    "3.4 INSTALLATION",
+    "A. Perimeter sealant at window openings by others."
+  ].join("\n");
+
+  function esc(s) { return s.replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+  function clip(s, n) { s = s.replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1).trim() + "\u2026" : s; }
+
+  function toast(msg) {
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("show"); }, 1800);
+  }
+  function setStatus(msg, err) { var s = $("status"); s.textContent = msg || ""; s.classList.toggle("err", !!err); }
+
+  function copy(text) {
+    function fallback() {
+      var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta); toast(ok ? "Copied" : "Copy failed. Select the text and copy manually.");
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { toast("Copied"); }, fallback);
+    } else fallback();
+  }
+
+  function rfiText(f) {
+    return "RE: \"" + clip(f.hits[0].text, 90) + "\" \u2014 " + f.rule.rfi;
+  }
+
+  function context(text, h) {
+    var a = Math.max(0, h.start - 70), b = Math.min(text.length, h.end + 70);
+    while (a > 0 && a > h.start - 110 && !/\s/.test(text[a - 1])) a--;
+    var pre = text.slice(a, h.start), mid = text.slice(h.start, h.end), post = text.slice(h.end, b);
+    var nl = pre.lastIndexOf("\n"); if (nl >= 0) { pre = pre.slice(nl + 1); a = h.start - pre.length; }
+    var nl2 = post.indexOf("\n"); if (nl2 >= 0) { post = post.slice(0, nl2); b = h.end + post.length; }
+    return (a > 0 && text[a - 1] !== "\n" ? "\u2026" : "") + esc(pre.replace(/\s+/g, " ")) + "<b>" + esc(mid.replace(/\s+/g, " ")) + "</b>" + esc(post.replace(/\s+/g, " ")) + (b < text.length && text[b] !== "\n" ? "\u2026" : "");
+  }
+
+  function run(force) {
+    var text = spec.value;
+    if (!force && text === lastText) return;
+    lastText = text;
+    $("charCount").textContent = text.length ? text.length.toLocaleString() + " characters" : "Paste text, or drop a .txt / .pdf file here";
+    if (!text.trim()) { $("results").classList.add("hidden"); return; }
+    var hits = scanText(text);
+    // group by rule, number by first occurrence
+    var byRule = {};
+    hits.forEach(function (h) { (byRule[h.rule.id] = byRule[h.rule.id] || {rule: h.rule, hits: []}).hits.push(h); });
+    findings = Object.keys(byRule).map(function (k) { var f = byRule[k]; f.hits.sort(function (a, b) { return a.start - b.start; }); return f; });
+    findings.sort(function (a, b) { return a.hits[0].start - b.hits[0].start || SEV_ORDER[a.rule.sev] - SEV_ORDER[b.rule.sev]; });
+    findings.forEach(function (f, i) { f.n = i + 1; f.hits.forEach(function (h, j) { h.f = f; h.k = j; }); });
+    activeCat = null;
+    render(text, hits);
+  }
+
+  function render(text, hits) {
+    $("results").classList.remove("hidden");
+    var cats = {}; findings.forEach(function (f) { cats[f.rule.cat] = (cats[f.rule.cat] || 0) + 1; });
+    var nCats = Object.keys(cats).length;
+    var nHigh = findings.filter(function (f) { return f.rule.sev === "high"; }).length;
+    $("resTitle").innerHTML = findings.length
+      ? "<span class=\"num\">" + findings.length + "</span> possible trap" + (findings.length === 1 ? "" : "s") + " in " + nCats + " categor" + (nCats === 1 ? "y" : "ies")
+      : "No traps flagged";
+    $("resSub").textContent = findings.length
+      ? nHigh + " marked high \u00b7 " + hits.length + " highlight" + (hits.length === 1 ? "" : "s") + " in your text \u00b7 numbered in reading order"
+      : "";
+    $("grid").classList.toggle("hidden", !findings.length);
+    $("chips").classList.toggle("hidden", !findings.length);
+    $("copyAllBtn").classList.toggle("hidden", !findings.length);
+    $("empty").classList.toggle("hidden", !!findings.length);
+
+    // chips
+    var ch = "<button class=\"chip\" type=\"button\" data-cat=\"\" aria-pressed=\"true\">All <span class=\"c\">" + findings.length + "</span></button>";
+    CATEGORIES.forEach(function (c) {
+      var n = cats[c.id] || 0;
+      if (!n) return;
+      ch += "<button class=\"chip\" type=\"button\" data-cat=\"" + c.id + "\" aria-pressed=\"false\">" + esc(c.name) + " <span class=\"c\">" + n + "</span></button>";
+    });
+    chips.innerHTML = ch;
+
+    // highlighted document via boundary sweep
+    var bset = {0: 1}; bset[text.length] = 1;
+    hits.forEach(function (h) { bset[h.start] = 1; bset[h.end] = 1; });
+    var bounds = Object.keys(bset).map(Number).sort(function (a, b) { return a - b; });
+    var starts = {}; hits.forEach(function (h, i) { h.idx = i; (starts[h.start] = starts[h.start] || []).push(h); });
+    var active = [], out = [];
+    var byStart = hits.slice().sort(function (a, b) { return a.start - b.start; });
+    var p = 0;
+    for (var i = 0; i < bounds.length - 1; i++) {
+      var a = bounds[i], b = bounds[i + 1];
+      while (p < byStart.length && byStart[p].start <= a) { active.push(byStart[p]); p++; }
+      active = active.filter(function (h) { return h.end > a; });
+      var seg = esc(text.slice(a, b));
+      if (!active.length) { out.push(seg); continue; }
+      var markers = "", seen = {};
+      (starts[a] || []).sort(function (x, y) { return x.f.n - y.f.n; }).forEach(function (h) {
+        if (seen[h.f.n]) return; seen[h.f.n] = 1;
+        markers += "<button type=\"button\" class=\"mk\" data-n=\"" + h.f.n + "\" data-cat=\"" + h.rule.cat + "\" title=\"" + esc(h.rule.title) + "\" aria-label=\"Finding " + h.f.n + ": " + esc(h.rule.title) + "\">" + h.f.n + "</button>";
+      });
+      var ns = active.map(function (h) { return h.f.n; }).sort(function (x, y) { return x - y; });
+      var cs = active.map(function (h) { return h.rule.cat; });
+      var ids = (starts[a] || []).map(function (h) { return " id=\"h" + h.idx + "\""; });
+      out.push(markers + "<mark class=\"hl\"" + (ids[0] || "") + " data-n=\"" + ns.join(" ") + "\" data-cats=\"" + cs.join(" ") + "\">" + seg + "</mark>");
+    }
+    doc.innerHTML = out.join("");
+    // give every hit start an anchor (multiple hits may share a start; first got the id)
+    hits.forEach(function (h) { if (!document.getElementById("h" + h.idx)) h.anchor = (starts[h.start] || [h])[0].idx; else h.anchor = h.idx; });
+
+    // findings list
+    list.innerHTML = findings.map(function (f) {
+      var r = f.rule, h0 = f.hits[0];
+      var occ = "";
+      if (f.hits.length > 1) {
+        occ = "<div class=\"occ\">" + f.hits.length + " places:" + f.hits.slice(0, 12).map(function (h, j) {
+          return "<button type=\"button\" data-jump=\"" + h.anchor + "\" aria-label=\"Show occurrence " + (j + 1) + "\">" + (j + 1) + "</button>";
+        }).join("") + (f.hits.length > 12 ? "<span>+" + (f.hits.length - 12) + " more</span>" : "") + "</div>";
+      }
+      return "<article class=\"f\" id=\"f" + f.n + "\" data-cat=\"" + r.cat + "\">" +
+        "<div class=\"f-top\"><span class=\"f-n\">" + f.n + "</span><div style=\"flex:1;min-width:0\">" +
+        "<h4 class=\"f-title\">" + esc(r.title) + "</h4>" +
+        "<div class=\"f-meta\"><span class=\"sev " + r.sev + "\"><i></i>" + SEV_LABEL[r.sev] + "</span><span>" + esc(catName[r.cat]) + "</span>" +
+        "<button type=\"button\" class=\"btn btn-sm btn-ghost\" style=\"height:24px;padding:0 6px\" data-jump=\"" + h0.anchor + "\">Show in text</button></div>" +
+        "</div></div>" +
+        "<div class=\"quote\">" + context(lastText, h0) + "</div>" + occ +
+        "<p class=\"why\"><b>Why it matters:</b> " + esc(r.why) + "</p>" +
+        "<div class=\"rfi\"><p><span>RFI</span>" + esc(rfiText(f)) + "</p><button type=\"button\" class=\"btn btn-sm\" data-copy=\"" + f.n + "\">Copy RFI</button></div>" +
+        "</article>";
+    }).join("");
+  }
+
+  function flashMark(anchorIdx) {
+    var el = document.getElementById("h" + anchorIdx); if (!el) return;
+    el.scrollIntoView({behavior: "smooth", block: "center"});
+    el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  }
+  function focusFinding(n) {
+    var el = $("f" + n); if (!el) return;
+    if (activeCat && el.dataset.cat !== activeCat) setFilter(null);
+    document.querySelectorAll(".f.active").forEach(function (x) { x.classList.remove("active"); });
+    el.classList.add("active");
+    el.scrollIntoView({behavior: "smooth", block: "center"});
+  }
+  function setFilter(cat) {
+    activeCat = cat || null;
+    chips.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", String((c.dataset.cat || null) === activeCat)); });
+    list.querySelectorAll(".f").forEach(function (f) { f.classList.toggle("hidden", !!activeCat && f.dataset.cat !== activeCat); });
+    doc.querySelectorAll("mark.hl").forEach(function (m) { m.classList.toggle("dim", !!activeCat && m.dataset.cats.split(" ").indexOf(activeCat) < 0); });
+    doc.querySelectorAll(".mk").forEach(function (m) { m.classList.toggle("dim", !!activeCat && m.dataset.cat !== activeCat); });
+  }
+
+  function allAsList() {
+    var lines = ["Spec Trap Checker results (rules-based scan; verify each item against the full documents)", ""];
+    findings.forEach(function (f) {
+      lines.push(f.n + ". [" + SEV_LABEL[f.rule.sev] + "] " + f.rule.title + " (" + catName[f.rule.cat] + ")");
+      lines.push("   Found: \"" + clip(f.hits[0].text, 120) + "\"" + (f.hits.length > 1 ? " (+" + (f.hits.length - 1) + " more)" : ""));
+      lines.push("   Why: " + f.rule.why);
+      lines.push("   RFI: " + rfiText(f));
+      lines.push("");
+    });
+    lines.push("Bid Desk by ConX Orbit \u00b7 www.conxorbit.com");
+    return lines.join("\n");
+  }
+
+  // events
+  var deb;
+  spec.addEventListener("input", function () { $("sampleTag").classList.add("hidden"); clearTimeout(deb); deb = setTimeout(function () { run(); }, 220); });
+  $("scanBtn").addEventListener("click", function () {
+    if (!spec.value.trim()) { setStatus("Paste some specification text first, or try the sample.", true); spec.focus(); return; }
+    setStatus(""); run(true); $("results").scrollIntoView({behavior: "smooth", block: "start"});
+  });
+  $("sampleBtn").addEventListener("click", function () {
+    spec.value = SAMPLE; $("sampleTag").classList.remove("hidden");
+    setStatus("Loaded an illustrative sample (written for this tool, not from a real project)."); run(true);
+    $("results").scrollIntoView({behavior: "smooth", block: "start"});
+  });
+  $("clearBtn").addEventListener("click", function () { spec.value = ""; $("sampleTag").classList.add("hidden"); setStatus(""); run(true); spec.focus(); });
+  $("copyAllBtn").addEventListener("click", function () { copy(allAsList()); });
+  chips.addEventListener("click", function (e) { var c = e.target.closest(".chip"); if (c) setFilter(c.dataset.cat || null); });
+  doc.addEventListener("click", function (e) {
+    var t = e.target.closest(".mk, mark.hl"); if (!t || t.classList.contains("dim")) return;
+    var n = parseInt(String(t.dataset.n).split(" ")[0], 10); focusFinding(n);
+  });
+  list.addEventListener("click", function (e) {
+    var j = e.target.closest("[data-jump]"); if (j) { flashMark(j.dataset.jump); return; }
+    var c = e.target.closest("[data-copy]");
+    if (c) { var f = findings[parseInt(c.dataset.copy, 10) - 1]; copy(rfiText(f)); }
+  });
+
+  // files
+  var card = $("inputCard"), dragDepth = 0;
+  $("fileBtn").addEventListener("click", function () { $("fileInput").click(); });
+  $("fileInput").addEventListener("change", function (e) { if (e.target.files[0]) loadFile(e.target.files[0]); e.target.value = ""; });
+  ["dragenter", "dragover"].forEach(function (ev) { card.addEventListener(ev, function (e) { e.preventDefault(); if (ev === "dragenter") dragDepth++; card.classList.add("drag"); }); });
+  card.addEventListener("dragleave", function () { if (--dragDepth <= 0) { dragDepth = 0; card.classList.remove("drag"); } });
+  card.addEventListener("drop", function (e) {
+    e.preventDefault(); dragDepth = 0; card.classList.remove("drag");
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) loadFile(f);
+  });
+  window.addEventListener("dragover", function (e) { e.preventDefault(); });
+  window.addEventListener("drop", function (e) { e.preventDefault(); });
+
+  function loadFile(file) {
+    var name = file.name || "file";
+    if (/\.pdf$/i.test(name) || file.type === "application/pdf") return loadPdf(file);
+    if (!/\.(txt|text|md|csv|log)$/i.test(name) && file.type && file.type.indexOf("text") !== 0) {
+      setStatus("That file type is not supported. Use .txt or .pdf, or copy and paste the text.", true); return;
+    }
+    var rd = new FileReader();
+    rd.onload = function () { spec.value = String(rd.result); $("sampleTag").classList.add("hidden"); setStatus("Loaded " + name + "."); run(true); };
+    rd.onerror = function () { setStatus("Could not read " + name + ".", true); };
+    rd.readAsText(file);
+  }
+
+  var PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+  var pdfReady = null;
+  function getPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (pdfReady) return pdfReady;
+    pdfReady = new Promise(function (res, rej) {
+      var s = document.createElement("script");
+      s.src = PDFJS + "pdf.min.js"; s.crossOrigin = "anonymous"; s.referrerPolicy = "no-referrer";
+      s.onload = function () {
+        if (!window.pdfjsLib) return rej(new Error("pdf.js did not load"));
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js";
+        res(window.pdfjsLib);
+      };
+      s.onerror = function () { pdfReady = null; rej(new Error("offline")); };
+      document.head.appendChild(s);
+    });
+    return pdfReady;
+  }
+  function loadPdf(file) {
+    setStatus("Loading the PDF reader\u2026");
+    getPdfJs().then(function (lib) {
+      setStatus("Reading " + file.name + " in your browser\u2026");
+      return file.arrayBuffer().then(function (buf) { return lib.getDocument({data: buf, isEvalSupported: false}).promise; });
+    }).then(function (pdf) {
+      var pages = [], n = pdf.numPages, chain = Promise.resolve();
+      for (var i = 1; i <= n; i++) (function (i) {
+        chain = chain.then(function () { return pdf.getPage(i); }).then(function (pg) { return pg.getTextContent(); }).then(function (tc) {
+          var s = ""; tc.items.forEach(function (it) { s += it.str + (it.hasEOL ? "\n" : (it.str && !/\s$/.test(it.str) ? " " : "")); });
+          pages.push(s.replace(/[ \t]+\n/g, "\n").replace(/ {2,}/g, " "));
+          setStatus("Reading page " + i + " of " + n + "\u2026");
+        });
+      })(i);
+      return chain.then(function () { return {text: pages.join("\n\n"), n: n}; });
+    }).then(function (r) {
+      if (!r.text.trim()) { setStatus("No text found in that PDF. It may be a scanned image. Try copying text from it, or send it to us for a full brief.", true); return; }
+      spec.value = r.text; $("sampleTag").classList.add("hidden");
+      setStatus("Read " + r.n + " page" + (r.n === 1 ? "" : "s") + " from " + file.name + ". The file did not leave your device."); run(true);
+    }).catch(function (err) {
+      setStatus(err && err.message === "offline"
+        ? "Could not load the PDF reader (you may be offline). Copy the text from the PDF and paste it here instead."
+        : "Could not read that PDF. Copy the text from it and paste it here instead.", true);
+    });
+  }
+
+  // rule catalogue
+  $("ruleCount").textContent = RULES.length; $("catCount").textContent = CATEGORIES.length;
+  $("ruleGroups").innerHTML = CATEGORIES.map(function (c) {
+    var rs = RULES.filter(function (r) { return r.cat === c.id; });
+    return "<div class=\"rule-group\"><h4>" + esc(c.name) + " (" + rs.length + ")</h4><ul>" + rs.map(function (r) { return "<li>" + esc(r.title) + "</li>"; }).join("") + "</ul></div>";
+  }).join("");
+
+  // mailto with body template
+  var body = [
+    "Hi ConX Orbit team,", "",
+    "I'd like a free Bid Desk brief on a live bid.", "",
+    "Project name and location: ",
+    "Trade (glazing / curtain wall / storefront / roofing): ",
+    "Bid due date: ",
+    "Where to get the documents (link, or I'll attach the spec and drawings): ",
+    "Anything you want checked first: ", "",
+    "Name / company / phone: ", "",
+    "Thanks"
+  ].join("\n");
+  $("ctaLink").href = "mailto:ceoconxorbit@gmail.com?subject=Free%20Bid%20Desk%20brief&body=" + encodeURIComponent(body);
+})();
+</script>
+</body>
+</html>

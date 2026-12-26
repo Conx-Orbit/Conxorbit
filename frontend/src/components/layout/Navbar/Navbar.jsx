@@ -6,7 +6,7 @@ import brandLogo from "../../../assets/images/Logo.png";
 import { scrollToTop } from "../../../utils/scrollToTop";
 import styles from "./Navbar.module.css";
 
-export default function Navbar() {
+export default function Navbar({ standalone = false }) {
   const [scrolled, setScrolled] = useState(false);
   const [openMenu, setOpenMenu] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -84,6 +84,7 @@ export default function Navbar() {
     if (link.label === "Solutions") return location.pathname.startsWith("/solutions");
     if (link.label === "Trades") return location.pathname.startsWith("/trades");
     if (link.label === "Services") return location.pathname.startsWith("/services");
+    if (link.label === "Free Tools") return standalone;
     return false;
   };
 
@@ -93,7 +94,7 @@ export default function Navbar() {
         mobileOpen ? ` ${styles.mobileOpen}` : ""
       }`}
     >
-      <Link className={styles.brand} to="/" onClick={() => scrollToTop()}>
+      <Link reloadDocument={standalone} className={styles.brand} to="/" onClick={() => scrollToTop()}>
         <img className={styles.navLogo} src={brandLogo} alt="ConX Orbit logo" />
         <span className={styles.logo}>ConX Orbit</span>
       </Link>
@@ -176,7 +177,7 @@ export default function Navbar() {
                   <NavLink
                     key={child.href}
                     to={child.href}
-                    reloadDocument={child.reloadDocument}
+                    reloadDocument={standalone || child.reloadDocument}
                     end={child.href === "/solutions"}
                     className={({ isActive }) => {
                       const base = child.emphasis
@@ -208,6 +209,7 @@ export default function Navbar() {
             <NavLink
               key={link.href}
               to={link.href}
+              reloadDocument={standalone}
               className={({ isActive }) => (isActive ? styles.activeLink : styles.link)}
               onClick={() => {
                 setMobileOpen(false);
@@ -222,6 +224,7 @@ export default function Navbar() {
 
       <Link
         className={`${styles.button} btnMotion`}
+        reloadDocument={standalone}
         to="/book-discovery"
         onClick={() => scrollToTop()}
       >

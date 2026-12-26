@@ -1,0 +1,38 @@
+#tool-navbar {
+  font: 400 16px/normal var(--font-sans, "Mazzard H", Arial, sans-serif);
+  color: #e8edd8;
+  text-align: left;
+}
+#tool-navbar header { --olive: #c5d48a; }
+.tool-fallback {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 3vw, 32px);
+  width: min(96%, 760px);
+  padding: 16px;
+  background: #10231e;
+  border-radius: 32px;
+  z-index: 10;
+  text-align: center;
+  font-size: clamp(.78rem, 2vw, 1rem);
+}
+.tool-fallback a { color: #f2f5e9; }
+.tool-fallback a:first-child { color: #c5d48a; font-weight: bold; }
+@media print { #tool-navbar { display: none; } }
+#tool-navbar nav button[aria-expanded="true"] {
+  background: #30432c;
+  color: #f5d490;
+}
+#tool-navbar nav button { -webkit-tap-highlight-color: transparent; }
+#tool-navbar { --shadow-glass: 0 12px 30px rgba(8, 26, 22, .19); }
+/* Avoid a flash of the compact fallback during a normal bundle load. */
+@media (scripting: enabled) {
+  .tool-fallback { animation: showLinks .01s .65s backwards; }
+  #tool-navbar[data-fallback] .tool-fallback { animation: none; }
+}
+@keyframes showLinks { from { visibility: hidden; } to { visibility: visible; } }

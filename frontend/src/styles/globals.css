@@ -1,14 +1,15 @@
-* {
+:where(html:not(.standalone-tool)) *,
+:where(#tool-navbar) * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-html {
+html:where(:not(.standalone-tool)) {
   scroll-behavior: smooth;
 }
 
-body {
+:where(html:not(.standalone-tool)) body {
   background: var(--page-bg);
   background-color: #0b1b17;
   background-attachment: fixed;
@@ -21,10 +22,10 @@ body {
   min-height: 100vh;
 }
 
-h1,
-h2,
-h3,
-h4 {
+:where(html:not(.standalone-tool), #tool-navbar) h1,
+:where(html:not(.standalone-tool), #tool-navbar) h2,
+:where(html:not(.standalone-tool), #tool-navbar) h3,
+:where(html:not(.standalone-tool), #tool-navbar) h4 {
   font-family: var(--font-heading);
   font-weight: 800;
   letter-spacing: var(--heading-letter-spacing);
@@ -35,46 +36,46 @@ h4 {
   text-wrap: balance;
 }
 
-h1 {
+:where(html:not(.standalone-tool), #tool-navbar) h1 {
   font-size: var(--heading-size-h1);
 }
 
-h2 {
+:where(html:not(.standalone-tool), #tool-navbar) h2 {
   font-size: var(--heading-size-h2);
 }
 
-h3 {
+:where(html:not(.standalone-tool), #tool-navbar) h3 {
   font-size: var(--heading-size-h3);
 }
 
-h4 {
+:where(html:not(.standalone-tool), #tool-navbar) h4 {
   font-size: var(--heading-size-h4);
 }
 
-h5 {
+:where(html:not(.standalone-tool), #tool-navbar) h5 {
   font-family: var(--font-heading);
   font-weight: 700;
 }
 
-p {
+:where(html:not(.standalone-tool), #tool-navbar) p {
   font-weight: 400;
   line-height: 1.6;
   color: var(--color-muted);
 }
 
-a {
+:where(html:not(.standalone-tool), #tool-navbar) a {
   color: inherit;
 }
 
-img {
+:where(html:not(.standalone-tool), #tool-navbar) img {
   max-width: 100%;
   display: block;
 }
 
-button,
-input,
-textarea,
-select {
+:where(html:not(.standalone-tool), #tool-navbar) button,
+:where(html:not(.standalone-tool), #tool-navbar) input,
+:where(html:not(.standalone-tool), #tool-navbar) textarea,
+:where(html:not(.standalone-tool), #tool-navbar) select {
   font-family: inherit;
 }
 
@@ -84,7 +85,7 @@ select {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html:where(:not(.standalone-tool)) {
     scroll-behavior: auto;
   }
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="standalone-tool">
 <head>
 <meta charset="utf-8">
 <script>if(location.pathname==="/spec-checker/")history.replaceState(null,"","/spec-checker"+location.search+location.hash)</script>
@@ -19,9 +19,12 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--font);-webkit-font-smoothing:antialiased}
-a{color:var(--accent-ink)}
-button{font:inherit;color:inherit}
+main a{color:var(--accent-ink)}
+main button{font:inherit;color:inherit}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+/* Leave room for the shared fixed site navigation. */
+#tool-navbar{height:120px;--glass-bg:rgba(8,26,22,.94);--glass-bg-strong:rgba(8,26,22,.95)}
+@media(max-width:1010px){#tool-navbar{height:114px}}
 /* top bar */
 .top{border-bottom:1px solid var(--line);background:var(--surface)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;height:56px;gap:12px}
@@ -34,7 +37,7 @@ button{font:inherit;color:inherit}
 .top-note{font-size:13px;color:var(--ink-3);display:flex;align-items:center;gap:6px}
 .top-note svg{flex:none}
 /* hero */
-.hero{padding:44px 0 22px}
+.hero{padding:30px 0 22px}
 .eyebrow{font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);margin:0 0 10px}
 h1{font-size:clamp(30px,5vw,44px);line-height:1.08;letter-spacing:-.025em;margin:0 0 14px;font-weight:750}
 .lede{font-size:17px;color:var(--ink-2);max-width:680px;margin:0}
@@ -67,7 +70,7 @@ textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:t
 .honest{margin:14px 0 0;padding:12px 14px;border-left:3px solid var(--accent);background:var(--surface);border-radius:0 8px 8px 0;font-size:14px;color:var(--ink-2)}
 .honest strong{color:var(--ink)}
 /* results */
-#results{margin-top:34px;scroll-margin-top:16px}
+#results{margin-top:34px;scroll-margin-top:100px}
 .res-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
 .res-head h2{margin:0;font-size:24px;letter-spacing:-.015em;line-height:1.2}
 .res-head h2 .num{color:var(--accent)}
@@ -82,8 +85,8 @@ textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:t
 .panel-h{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);gap:10px}
 .panel-h h3{margin:0;font-size:14px;font-weight:650}
 .panel-h .meta{white-space:nowrap}
-.doc{padding:16px 18px;max-height:76vh;overflow:auto;font:13.5px/1.75 var(--mono);white-space:pre-wrap;word-wrap:break-word;color:var(--ink)}
-.sticky{position:sticky;top:12px}
+.doc{padding:16px 18px;max-height:min(76vh,calc(100vh - 166px));overflow:auto;font:13.5px/1.75 var(--mono);white-space:pre-wrap;word-wrap:break-word;color:var(--ink)}
+.sticky{position:sticky;top:96px}
 mark.hl{background:var(--accent-hl);color:inherit;border-radius:2px;padding:1px 0;cursor:pointer;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 mark.hl:hover{background:var(--accent-hl-strong)}
 mark.hl.dim{background:transparent;cursor:default;text-decoration:underline dotted var(--line-2)}
@@ -93,7 +96,7 @@ mark.hl.flash{animation:flash 1.4s ease-out}
 .mk.dim{background:var(--line-2)}
 .mk:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .list{display:flex;flex-direction:column;gap:12px}
-.f{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;scroll-margin-top:16px}
+.f{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;scroll-margin-top:100px}
 .f.active{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .f-top{display:flex;gap:10px;align-items:flex-start}
 .f-n{flex:none;min-width:24px;height:22px;padding:0 6px;border-radius:5px;background:var(--ink);color:#fff;font-weight:700;font-size:12px;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
@@ -173,10 +176,21 @@ footer a:hover{color:var(--accent-ink)}
   .doc{max-height:none}
 }
 </style>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/tool-navbar.css">
+<script defer src="/tool-navbar.js"></script>
 </head>
 <body>
 
-<header class="top">
+<div id="tool-navbar">
+  <nav class="tool-fallback" aria-label="Site links">
+    <a href="/">ConX Orbit</a>
+    <a href="/ai-audit/">Free AI Audit</a>
+    <a href="/spec-checker/">Spec Trap Checker</a>
+  </nav>
+</div>
+
+<div class="top">
   <div class="wrap">
     <a class="brand" href="/" rel="noopener">
       <span class="brand-mark" aria-hidden="true"></span>
@@ -187,7 +201,7 @@ footer a:hover{color:var(--accent-ink)}
       <span>Free<span class="long"> · runs in your browser</span></span>
     </div>
   </div>
-</header>
+</div>
 
 <main class="wrap">
   <section class="hero">

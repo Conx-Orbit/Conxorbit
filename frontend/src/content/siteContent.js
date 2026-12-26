@@ -1,3 +1,4 @@
+import { audit, checker, freeTools } from "./freeTools";
 import serviceImage from "../assets/images/services-image.png";
 import panlexmockup from "../assets/images/Panelx-mockup.PNG";
 import panelXMobile from "../assets/images/Panelx-mobile.png";
@@ -48,12 +49,8 @@ export const navLinks = [
   },
   {
     label: "Free Tools",
-    href: "/ai-audit",
-    // Standalone pages in public/, so they need a full page load.
-    children: [
-      { label: "Free AI Audit", href: "/ai-audit", reloadDocument: true },
-      { label: "Spec Trap Checker", href: "/spec-checker", reloadDocument: true },
-    ],
+    href: audit.href,
+    children: freeTools,
   },
   { label: "Portfolio", href: "/portfolio" },
   { label: "About", href: "/about" },
@@ -96,7 +93,8 @@ export const homeContent = {
         icon: "estimation",
         accent: "olive",
         title: "Estimating & RFQs",
-        body: "RFQs arrive through email and WhatsApp. Analyze documents to extract Quantities.",
+        body: "A missed testing requirement or unclear warranty can change the cost of a bid. Check the spec before you price the work.",
+        tool: checker,
       },
       {
         icon: "revisions",
@@ -375,7 +373,7 @@ export const homeContent = {
     title: "Got a Workflow That Shouldn't Be This Manual?",
     body: "Show us how your team handles it today. We'll identify where AI, automation, or custom software can actually make a difference.",
     primaryCta: { label: "Book a Discovery Call", href: "/book-discovery" },
-    secondaryCta: { label: "View Portfolio", href: "/portfolio" },
+    secondaryCta: { ...audit, label: audit.action },
   },
 };
 
@@ -678,8 +676,7 @@ export const footerContent = {
         { label: "Careers", href: "mailto:ceoconxorbit@gmail.com?subject=Careers" },
         { label: "Book a Discovery Call", href: "/book-discovery" },
         // Standalone pages in public/, so they need a full page load.
-        { label: "Free AI audit", href: "/ai-audit", reloadDocument: true },
-        { label: "Spec Trap Checker", href: "/spec-checker", reloadDocument: true },
+        ...freeTools,
       ],
     },
     {

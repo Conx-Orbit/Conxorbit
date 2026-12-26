@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Navigate, useParams } from "react-router-dom";
+import { ToolCallout } from "../components/tools/FreeTools";
+import { audit } from "../content/freeTools";
 import SEO from "../components/common/SEO";
 import PageShell from "../components/layout/PageShell/PageShell";
 import ServiceHero from "../components/services/ServiceHero";
@@ -90,6 +92,9 @@ export default function ServiceDetail() {
         <ServiceValue content={page.value} />
         <ServiceApproach content={page.approach} />
         <ServiceCapabilities content={page.capabilities} />
+        {["workflow-analysis-consulting", "custom-ai-development", "integration-services"].includes(page.slug) && (
+          <ToolCallout tool={audit} title="Which tasks should you automate first?" />
+        )}
         {featuredContent && featuredCards.length ? (
           <FeaturedSolutions content={featuredContent} />
         ) : null}

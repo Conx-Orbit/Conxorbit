@@ -40,6 +40,7 @@ export function CTABand({
   label,
   secondaryHref,
   secondaryLabel,
+  secondaryReloadDocument,
 }) {
   return (
     <CtaSection
@@ -48,7 +49,7 @@ export function CTABand({
       primary={href && label ? { href, label } : null}
       secondary={
         secondaryHref && secondaryLabel
-          ? { href: secondaryHref, label: secondaryLabel }
+          ? { href: secondaryHref, label: secondaryLabel, reloadDocument: secondaryReloadDocument }
           : null
       }
       ariaLabel={title}

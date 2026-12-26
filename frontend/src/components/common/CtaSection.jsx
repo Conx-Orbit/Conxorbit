@@ -34,6 +34,7 @@ export default function CtaSection({
                 secondary.variant === "warmGold" ? ` ${styles.warmGold}` : ""
               } btnMotion`}
               to={secondary.href}
+              reloadDocument={secondary.reloadDocument}
             >
               <span>{secondary.label}</span>
             </Link>

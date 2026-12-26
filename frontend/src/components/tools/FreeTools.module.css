@@ -1,0 +1,124 @@
+.section {
+  padding: var(--section-pad);
+  background: radial-gradient(ellipse at 50% 120%, #334734, transparent 70%), #0c231f;
+  color: #fff;
+}
+
+.heading {
+  text-align: center;
+  margin-bottom: clamp(28px, 4vw, 48px);
+  --badge-heading-gap: 18px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  max-width: 1160px;
+  margin: auto;
+}
+
+.card, .callout {
+  --accent: #c1d99b;
+  display: flex;
+  gap: 18px;
+  padding: clamp(22px, 3vw, 42px);
+  border-radius: 24px;
+  border: 1px solid rgba(193, 217, 155, .32);
+  background: linear-gradient(115deg, #193b34, #1b3025);
+  color: #fff;
+}
+
+.card {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.card + .card {
+  --accent: #f1cc83;
+  background: linear-gradient(115deg, #17332e, #353826);
+  border-color: rgba(241, 204, 131, .36);
+}
+
+.top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+}
+
+.eyebrow {
+  display: block;
+  color: var(--accent);
+  font-size: .75rem;
+  line-height: 1.45;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.drawing {
+  flex: none;
+  width: clamp(74px, 8vw, 112px);
+  color: var(--accent);
+}
+
+.card h3, .callout h2 {
+  font-size: clamp(1.45rem, 2.25vw, 1.95rem);
+  line-height: 1.2;
+}
+
+.card p, .callout p {
+  color: #dce5da;
+  line-height: 1.65;
+  font-size: 1.04rem;
+}
+
+.card p { margin-bottom: 10px; }
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #10231e;
+  font-size: .95rem;
+  font-weight: 700;
+  text-decoration: none;
+  margin-top: auto;
+  text-align: center;
+}
+
+.action:hover { filter: brightness(1.09); }
+.action:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+
+.band {
+  padding: clamp(24px, 4vw, 56px) clamp(20px, 4vw, 72px);
+}
+
+.callout {
+  max-width: 1160px;
+  margin: auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.callout p { margin-top: 10px; max-width: 65ch; }
+.callout .action { flex: none; margin: 0; }
+
+@media (max-width: 790px) {
+  .grid { grid-template-columns: 1fr; max-width: 560px; gap: 16px; }
+  .callout { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 480px) {
+  .drawing { width: 60px; }
+  .eyebrow { font-size: .68rem; letter-spacing: .09em; }
+  .action { width: 100%; padding-inline: 10px; gap: 6px; }
+}

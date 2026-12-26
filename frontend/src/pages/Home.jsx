@@ -6,6 +6,7 @@ import TradeShowcase from "../components/hero/TradeShowcase/TradeShowcase";
 import Challenges from "../components/home/Challenges/Challenges";
 import ServicesTabs from "../components/home/ServicesTabs/ServicesTabs";
 import FeaturedSolutions from "../components/home/FeaturedSolutions/FeaturedSolutions";
+import FreeTools from "../components/tools/FreeTools";
 import FrameworkStoryline from "../components/home/FrameworkStoryline/FrameworkStoryline";
 import FeaturedCaseStudy from "../components/home/FeaturedCaseStudy/FeaturedCaseStudy";
 import WhyWorkWithUs from "../components/home/WhyWorkWithUs/WhyWorkWithUs";
@@ -40,11 +41,11 @@ export default function Home() {
   const [workflowOpen, setWorkflowOpen] = useState(false);
 
   useEffect(() => {
-    if (wasGlanceModalDismissed()) return undefined;
+    if (workflowOpen || wasGlanceModalDismissed()) return undefined;
 
     const timer = window.setTimeout(() => setModalOpen(true), 10000);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [workflowOpen]);
 
   const closeModal = useCallback(() => {
     markGlanceModalDismissed();
@@ -66,10 +67,11 @@ export default function Home() {
       <Challenges
         content={challenges}
         onExplore={openWorkflow}
-        ctaLabel={Challenges.ctaLabel}
+        ctaLabel={challenges.ctaLabel}
       />
       <ServicesTabs content={services} />
       <FeaturedSolutions content={featuredSolutions} />
+      <FreeTools />
       <FrameworkStoryline content={framework} />
       <FeaturedCaseStudy content={featuredCaseStudy} />
       <WhyWorkWithUs content={whyWorkWithUs} />
@@ -81,6 +83,7 @@ export default function Home() {
         href={closingCta.primaryCta.href}
         label={closingCta.primaryCta.label}
         secondaryHref={closingCta.secondaryCta.href}
+        secondaryReloadDocument={closingCta.secondaryCta.reloadDocument}
         secondaryLabel={closingCta.secondaryCta.label}
       />
       <GlanceModal

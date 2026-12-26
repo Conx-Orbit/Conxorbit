@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ToolCallout } from "../components/tools/FreeTools";
 import SEO from "../components/common/SEO";
 import PageShell from "../components/layout/PageShell/PageShell";
 import FacadeTradeHero from "../components/trades/FacadeTradeHero";
@@ -64,6 +65,11 @@ export default function FacadeSolution() {
       <FacadeTradeHero content={hero} />
       <FacadeWorkflow content={workflow} />
       <FacadeComplexity content={complexity} />
+      <ToolCallout
+        title="Pricing a curtain wall or glazing package?"
+        body="Check for delegated design, mockup testing and scope gaps that could affect your bid."
+        action="Try Spec Trap Checker"
+      />
       <FacadePanelX content={panelX} />
       {loadError ? <p style={{ textAlign: "center", padding: 24 }}>{loadError}</p> : null}
       <FacadeSolutions content={solutionsContent} />

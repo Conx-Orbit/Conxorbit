@@ -1,3 +1,4 @@
+import { audit } from "../../../content/freeTools";
 import Reveal from "../../common/Reveal";
 import SectionBadge from "../../common/SectionBadge";
 import styles from "./Challenges.module.css";
@@ -61,12 +62,17 @@ export default function Challenges({ content, onExplore, ctaLabel = "Explore you
             </h2>
             <span className={styles.rule} aria-hidden="true" />
             <p>{body}</p>
-            {onExplore ? (
-              <button type="button" className={`${styles.cta} btnMotion`} onClick={onExplore}>
-                <span>{ctaLabel}</span>
-                <span aria-hidden="true">→</span>
-              </button>
-            ) : null}
+            <div className={styles.actions}>
+              {onExplore && (
+                <button type="button" className={`${styles.cta} btnMotion`} onClick={onExplore}>
+                  <span>{ctaLabel}</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              )}
+              <a className={`${styles.cta} ${styles.audit} btnMotion`} href={audit.href}>
+                {audit.action}
+              </a>
+            </div>
           </div>
 
           <div className={styles.stage}>
@@ -79,6 +85,11 @@ export default function Challenges({ content, onExplore, ctaLabel = "Explore you
                 <span className={styles.icon}>{ICONS[card.icon] || ICONS.estimation}</span>
                 <h3>{card.title}</h3>
                 <p>{card.body}</p>
+                {card.tool && (
+                  <a className={styles.toolLink} href={card.tool.href}>
+                    Try {card.tool.label} <span aria-hidden="true">→</span>
+                  </a>
+                )}
               </article>
             ))}
             {closingLine ? (

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Navigate, useParams } from "react-router-dom";
+import { ToolCallout } from "../components/tools/FreeTools";
 import SEO from "../components/common/SEO";
 import PageShell from "../components/layout/PageShell/PageShell";
 import SolutionDetailHero from "../components/solutions/SolutionDetailHero";
@@ -101,6 +102,13 @@ export default function SolutionDetail() {
         <SolutionDetailHero solution={solution} />
         <SolutionStats stats={solution.snapshot} />
         <SolutionChallenge content={solution.challenge} />
+        {slug === "quote-automation" && (
+          <ToolCallout
+            title="Check the spec before you quote."
+            body="Look for missing details, testing costs and warranty obligations in a glazing or roofing spec. Get suggested questions for the project team."
+            action="Check My Specifications for Free"
+          />
+        )}
         <SolutionCapabilities content={solution.capabilities} />
         <SolutionHowItWorks content={solution.howItWorks} />
         <SolutionBuiltFor content={solution.builtFor} />

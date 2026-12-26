@@ -11,6 +11,7 @@ export default function Navbar() {
   const [openMenu, setOpenMenu] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [solutionChildren, setSolutionChildren] = useState([]);
+  const toggleRef = useRef(null);
   const menuRefs = useRef({});
   const location = useLocation();
 
@@ -99,16 +100,33 @@ export default function Navbar() {
 
       <button
         type="button"
+        ref={toggleRef}
         className={styles.menuToggle}
         aria-expanded={mobileOpen}
         aria-label="Toggle navigation"
-        onClick={() => setMobileOpen((v) => !v)}
+        onClick={() => {
+          setOpenMenu(null);
+          setMobileOpen((v) => !v);
+        }}
       >
         <span />
         <span />
       </button>
 
-      <nav className={styles.nav} aria-label="Primary navigation">
+      <nav
+        className={styles.nav}
+        aria-label="Primary navigation"
+        onKeyDown={(event) => {
+          if (event.key !== "Escape") return;
+          if (openMenu) {
+            menuRefs.current[openMenu]?.querySelector("button")?.focus();
+            setOpenMenu(null);
+          } else if (mobileOpen) {
+            setMobileOpen(false);
+            toggleRef.current?.focus();
+          }
+        }}
+      >
         {effectiveLinks.map((link) =>
           link.children ? (
             <div
@@ -119,18 +137,29 @@ export default function Navbar() {
               ref={(el) => {
                 menuRefs.current[link.label] = el;
               }}
-              onMouseEnter={() => setOpenMenu(link.label)}
-              onMouseLeave={() => setOpenMenu(null)}
+              onPointerEnter={(event) => {
+                if (event.pointerType === "mouse" && !mobileOpen) setOpenMenu(link.label);
+              }}
+              onPointerLeave={(event) => {
+                if (event.pointerType === "mouse" && !mobileOpen) setOpenMenu(null);
+              }}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) {
+                  setOpenMenu((current) => current === link.label ? null : current);
+                }
+              }}
             >
               <button
                 type="button"
                 className={isLinkActive(link) ? styles.activeLink : styles.link}
                 aria-expanded={openMenu === link.label}
-                aria-haspopup="true"
                 onClick={(event) => {
                   event.preventDefault();
                   event.stopPropagation();
-                  setOpenMenu((prev) => (prev === link.label ? null : link.label));
+                  // A desktop mouse may already have opened this menu on hover.
+                  const hovered = event.detail > 0 && !mobileOpen &&
+                    window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+                  setOpenMenu((prev) => (prev === link.label && !hovered ? null : link.label));
                 }}
               >
                 {link.label}
@@ -139,10 +168,9 @@ export default function Navbar() {
                 </span>
               </button>
               <div
-                className={`${styles.menu}${
+                className={`${styles.menu}${link.children.some(child => child.description) ? ` ${styles.described}` : ""}${
                   openMenu === link.label ? ` ${styles.menuOpen}` : ""
                 }`}
-                role="menu"
               >
                 {link.children.map((child) => (
                   <NavLink
@@ -150,7 +178,6 @@ export default function Navbar() {
                     to={child.href}
                     reloadDocument={child.reloadDocument}
                     end={child.href === "/solutions"}
-                    role="menuitem"
                     className={({ isActive }) => {
                       const base = child.emphasis
                         ? styles.menuViewAll
@@ -167,7 +194,12 @@ export default function Navbar() {
                       scrollToTop();
                     }}
                   >
-                    {child.label}
+                    {child.description ? (
+                      <>
+                        <strong>{child.label}</strong>
+                        <span className={styles.description}>{child.description}</span>
+                      </>
+                    ) : child.label}
                   </NavLink>
                 ))}
               </div>
